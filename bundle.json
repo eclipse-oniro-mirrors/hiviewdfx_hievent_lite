@@ -44,10 +44,17 @@
    "third_party": []
   },
   "build": {
+   "conditions": {
+    "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent:libhisysevent": {
+     "os_level": "small"
+    },
+    "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent_manager:libhisyseventmanager": {
+     "os_level": "small"
+    }
+   },
    "sub_component": [
     "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent:libhisysevent",
-    "//base/hiviewdfx/hievent_lite:hievent_lite",
-    "//base/hiviewdfx/hievent_lite:hisysevent_small"
+    "//base/hiviewdfx/hievent_lite:hievent_lite"
    ],
    "inner_kits": [
     {

@@ -11,70 +11,82 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import("//build/lite/config/component/lite_component.gni")
+if (ohos_kernel_type != "linux") {
+  declare_args() {
+    hievent_lite_fault_file_size = 1024
+    hievent_lite_ue_file_size = 1024
+    hievent_lite_stat_file_size = 1024
+    hievent_lite_cache_size = 256
+    hievent_lite_file_buffer_size = 128
+    hievent_lite_customize_implementation = false
+    hievent_lite_mini = false
+  }
 
-declare_args() {
-  hievent_lite_fault_file_size = 1024
-  hievent_lite_ue_file_size = 1024
-  hievent_lite_stat_file_size = 1024
-  hievent_lite_cache_size = 256
-  hievent_lite_file_buffer_size = 128
-  hievent_lite_customize_implementation = false
-}
-
-static_library("hievent_lite_static") {
-  sources = [
-    "frameworks/hiview_event.c",
-    "frameworks/hiview_output_event.c",
-  ]
-  defines = [
-    "FAULT_EVENT_FILE_SIZE=$hievent_lite_fault_file_size",
-    "UE_EVENT_FILE_SIZE=$hievent_lite_ue_file_size",
-    "STAT_EVENT_FILE_SIZE=$hievent_lite_stat_file_size",
-    "EVENT_CACHE_SIZE=$hievent_lite_cache_size",
-    "HIVIEW_HIEVENT_FILE_BUF_SIZE=$hievent_lite_file_buffer_size",
-  ]
-  include_dirs = [
-    "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits",
-    "//base/hiviewdfx/hilog_lite/interfaces/native/kits/hilog_lite",
-    "//base/hiviewdfx/hiview_lite",
-    "//commonlibrary/utils_lite/include",
-    "//third_party/bounds_checking_function/include",
-    "//foundation/systemabilitymgr/samgr_lite/interfaces/kits/samgr",
-  ]
-  public_configs = [ "//base/hiviewdfx/hiview_lite:hiview_lite_config" ]
-  deps = [ "//base/hiviewdfx/hiview_lite" ]
-}
-
-group("hievent_lite") {
-  if (hievent_lite_customize_implementation) {
+  static_library("hievent_lite_static") {
+    sources = [
+      "frameworks/hiview_event.c",
+      "frameworks/hiview_output_event.c",
+    ]
+    defines = [
+      "FAULT_EVENT_FILE_SIZE=$hievent_lite_fault_file_size",
+      "UE_EVENT_FILE_SIZE=$hievent_lite_ue_file_size",
+      "STAT_EVENT_FILE_SIZE=$hievent_lite_stat_file_size",
+      "EVENT_CACHE_SIZE=$hievent_lite_cache_size",
+      "HIVIEW_HIEVENT_FILE_BUF_SIZE=$hievent_lite_file_buffer_size",
+    ]
+    include_dirs = [
+      "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits",
+      "//base/hiviewdfx/hilog_lite/interfaces/native/kits/hilog_lite",
+      "//base/hiviewdfx/hiview_lite",
+      "//commonlibrary/utils_lite/include",
+      "//third_party/bounds_checking_function/include",
+      "//foundation/systemabilitymgr/samgr_lite/interfaces/kits/samgr",
+    ]
     public_configs = [ "//base/hiviewdfx/hiview_lite:hiview_lite_config" ]
-  } else {
-    public_deps = [ ":hievent_lite_static" ]
+    deps = [ "//base/hiviewdfx/hiview_lite" ]
+  }
+
+  group("hievent_lite") {
+    if (hievent_lite_customize_implementation) {
+      public_configs = [ "//base/hiviewdfx/hiview_lite:hiview_lite_config" ]
+    } else {
+      public_deps = [ ":hievent_lite_static" ]
+    }
   }
 }
 
 # small设备hisysevent客户端（打点/订阅/查询/工具，接口对齐standard hisysevent）
-declare_args() {
-  # small设备是否使能hisysevent命令行工具（hisysevent -r/-l/-t/-c）
-  hisysevent_small_enable_tool = true
+if (ohos_kernel_type == "linux") {
+  import("//build/lite/config/component/lite_component.gni")
+  declare_args() {
+    # small设备是否使能hisysevent命令行工具（hisysevent -r/-l/-t/-c）
+    hisysevent_small_enable_tool = true
 
-  # small设备是否使能hisysevent JS接口（基于ace_engine_lite JSI，默认关闭，后续迭代使能）
-  hisysevent_small_enable_js = false
-}
-
-lite_component("hisysevent_small") {
-  features = [
-    "interfaces/native/innerkits/hisysevent:libhisysevent",
-    "adapter/native/idl:sys_event_impl_client",
-    "interfaces/native/innerkits/hisysevent_manager:libhisyseventmanager",
-    "frameworks/native/util:hisysevent_util",
-  ]
-
-  if (hisysevent_small_enable_tool) {
-    features += [ "frameworks/native:hisysevent" ]
+    # small设备是否使能hisysevent JS接口（基于ace_engine_lite JSI，默认关闭，后续迭代使能）
+    hisysevent_small_enable_js = false
   }
-  if (hisysevent_small_enable_js) {
-    features += [ "interfaces/js/kits/jsi:hisysevent_jsi" ]
+
+  # mini设备（liteos_m/uniproton）不定义small专属组件，避免GN加载本文件时
+  # 级联加载idl→ipc等small专属依赖（rpc_manager依赖dsoftbus，mini部件表未包含）
+  lite_component("hisysevent_small") {
+    features = [
+      "interfaces/native/innerkits/hisysevent:libhisysevent",
+      "adapter/native/idl:sys_event_impl_client",
+      "interfaces/native/innerkits/hisysevent_manager:libhisyseventmanager",
+      "frameworks/native/util:hisysevent_util",
+    ]
+
+    if (hisysevent_small_enable_tool) {
+      features += [ "frameworks/native:hisysevent" ]
+    }
+    if (hisysevent_small_enable_js) {
+      features += [ "interfaces/js/kits/jsi:hisysevent_jsi" ]
+    }
+  }
+
+  # linux内核small设备统一入口：部件module_list与其他组件引用
+  # //base/hiviewdfx/hievent_lite:hievent_lite（group），需在linux分支同样定义
+  group("hievent_lite") {
+    public_deps = [ ":hisysevent_small" ]
   }
 }

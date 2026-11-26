@@ -11,35 +11,37 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import("//build/lite/config/component/lite_component.gni")
+if (ohos_kernel_type == "linux") {
+  import("//build/lite/config/component/lite_component.gni")
 
-config("hisysevent_config") {
-  include_dirs = [
-    "include",
-    "//base/hiviewdfx/hilog_lite/interfaces/native/innerkits/hilog",
-    "//base/hiviewdfx/hilog_lite/interfaces/native/innerkits",
-    "//third_party/bounds_checking_function/include",
-  ]
-}
+  config("hisysevent_config") {
+    include_dirs = [
+      "include",
+      "//base/hiviewdfx/hilog_lite/interfaces/native/innerkits/hilog",
+      "//base/hiviewdfx/hilog_lite/interfaces/native/innerkits",
+      "//third_party/bounds_checking_function/include",
+    ]
+  }
 
-static_library("libhisysevent") {
-  sources = [
-    "src/encoded_param.cpp",
-    "src/event_socket_factory.cpp",
-    "src/hisysevent.cpp",
-    "src/hisysevent_c.cpp",
-    "src/raw_data.cpp",
-    "src/raw_data_base_def.cpp",
-    "src/raw_data_encoder.cpp",
-    "src/stringfilter.cpp",
-    "src/transport.cpp",
-    "src/write_controller.cpp",
-  ]
+  static_library("libhisysevent") {
+    sources = [
+      "src/encoded_param.cpp",
+      "src/event_socket_factory.cpp",
+      "src/hisysevent.cpp",
+      "src/hisysevent_c.cpp",
+      "src/raw_data.cpp",
+      "src/raw_data_base_def.cpp",
+      "src/raw_data_encoder.cpp",
+      "src/stringfilter.cpp",
+      "src/transport.cpp",
+      "src/write_controller.cpp",
+    ]
 
-  public_configs = [ ":hisysevent_config" ]
+    public_configs = [ ":hisysevent_config" ]
 
-  public_deps = [
-    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
-    "//third_party/bounds_checking_function:libsec_shared",
-  ]
+    public_deps = [
+      "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+      "//third_party/bounds_checking_function:libsec_shared",
+    ]
+  }
 }

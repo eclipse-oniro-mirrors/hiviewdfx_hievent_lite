@@ -11,40 +11,42 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import("//build/lite/config/component/lite_component.gni")
+if (ohos_kernel_type == "linux") {
+  import("//build/lite/config/component/lite_component.gni")
 
-config("hisyseventmanager_config") {
-  include_dirs = [
-    "include",
-    "../hisysevent/include",
-    "../../../../adapter/native/idl/include",
-    "//base/hiviewdfx/hilog_lite/interfaces/native/innerkits/hilog",
-    "//base/hiviewdfx/hilog_lite/interfaces/native/innerkits",
-    "//base/hiviewdfx/hievent_lite/frameworks/native/util/include",
-    "//third_party/bounds_checking_function/include",
-  ]
-}
+  config("hisyseventmanager_config") {
+    include_dirs = [
+      "include",
+      "../hisysevent/include",
+      "../../../../adapter/native/idl/include",
+      "//base/hiviewdfx/hilog_lite/interfaces/native/innerkits/hilog",
+      "//base/hiviewdfx/hilog_lite/interfaces/native/innerkits",
+      "//base/hiviewdfx/hievent_lite/frameworks/native/util/include",
+      "//third_party/bounds_checking_function/include",
+    ]
+  }
 
-static_library("libhisyseventmanager") {
-  sources = [
-    "hisysevent_base_manager.cpp",
-    "hisysevent_listener_c.cpp",
-    "hisysevent_manager.cpp",
-    "hisysevent_manager_c.cpp",
-    "hisysevent_query_callback_c.cpp",
-    "hisysevent_record.cpp",
-    "hisysevent_record_c.cpp",
-    "hisysevent_record_convertor.cpp",
-  ]
+  static_library("libhisyseventmanager") {
+    sources = [
+      "hisysevent_base_manager.cpp",
+      "hisysevent_listener_c.cpp",
+      "hisysevent_manager.cpp",
+      "hisysevent_manager_c.cpp",
+      "hisysevent_query_callback_c.cpp",
+      "hisysevent_record.cpp",
+      "hisysevent_record_c.cpp",
+      "hisysevent_record_convertor.cpp",
+    ]
 
-  public_configs = [ ":hisyseventmanager_config" ]
+    public_configs = [ ":hisyseventmanager_config" ]
 
-  public_deps = [
-    "../../../../adapter/native/idl:sys_event_impl_client",
-    "../../../../frameworks/native/util:hisysevent_util",
-    "../hisysevent:libhisysevent",
-    "//third_party/bounds_checking_function:libsec_shared",
-    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
-    "//third_party/jsoncpp:jsoncpp_static",
-  ]
+    public_deps = [
+      "../../../../adapter/native/idl:sys_event_impl_client",
+      "../../../../frameworks/native/util:hisysevent_util",
+      "../hisysevent:libhisysevent",
+      "//third_party/bounds_checking_function:libsec_shared",
+      "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+      "//third_party/jsoncpp:jsoncpp_static",
+    ]
+  }
 }
