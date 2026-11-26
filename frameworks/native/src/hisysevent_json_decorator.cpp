@@ -106,7 +106,7 @@ Validity HiSysEventJsonDecorator::CheckLevelValidity(const Json::Value& baseInfo
         return Validity::KEY_INVALID;
     }
     std::string levelDes = baseInfo[LEVEL].asString();
-    if (std::any_of(std::begin(VALID_LEVELS), std::end(VALID_LEVELS), [&levelDes] (auto& level) {
+    if (std::any_of(std::begin(VALID_LEVELS), std::end(VALID_LEVELS), [&levelDes] (const std::string& level) {
         return level == levelDes;
     })) {
         return Validity::KV_BOTH_VALID;
@@ -203,10 +203,10 @@ std::string HiSysEventJsonDecorator::DecorateEventJsonStr(const HiSysEventRecord
                 bool ret = false;
                 for (auto it = attrList.cbegin(); it != attrList.cend(); it++) {
                     std::string key = *it;
-                    if (std::find_if(std::cbegin(INNER_BUILD_KEYS), std::cend(INNER_BUILD_KEYS),
+                    if (std::find_if(std::begin(INNER_BUILD_KEYS), std::end(INNER_BUILD_KEYS),
                         [&ret, &eventJson, &key, &definedName] (const char* ele) {
                             return (key.compare(ele) == 0);
-                        }) == std::cend(INNER_BUILD_KEYS)) {
+                        }) == std::end(INNER_BUILD_KEYS)) {
                         ret = this->CheckAttrDecorationNeed(eventJson, key, definedName) || ret;
                     }
                 }

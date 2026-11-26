@@ -22,7 +22,7 @@ using namespace OHOS::HiviewDFX;
 
 int main(int argc, char* argv[])
 {
-    auto client = make_unique<HiSysEventTool>();
+    std::unique_ptr<HiSysEventTool> client(new HiSysEventTool());
     if (client == nullptr) {
         _exit(-1);
     }

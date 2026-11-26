@@ -481,7 +481,8 @@ void HiSysEvent::AppendStringArrayParam(EventBase& eventBase, const HiSysEventPa
         return;
     }
     for (size_t i = 0; i < param.arraySize; ++i) {
-        if (auto temp = array + i; *temp == nullptr) {
+        auto temp = array + i;
+        if (*temp == nullptr) {
             eventBase.SetRetCode(ERR_VALUE_INVALID);
             return;
         }
@@ -527,7 +528,8 @@ void HiSysEvent::AppendParam(EventBase& eventBase, const HiSysEventParam& param)
         &AppendInt64ArrayParam, &AppendUint64ArrayParam, &AppendFloatArrayParam, &AppendDoubleArrayParam,
         &AppendStringArrayParam,
     };
-    if (size_t paramType = param.t; paramType < totalAppendFuncSize) {
+    size_t paramType = param.t;
+    if (paramType < totalAppendFuncSize) {
         appendFuncs[paramType](eventBase, param);
     } else {
         eventBase.SetRetCode(ERR_VALUE_INVALID);

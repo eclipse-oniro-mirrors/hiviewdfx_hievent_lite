@@ -55,7 +55,7 @@ int32_t HiSysEventBaseManager::RemoveListener(std::shared_ptr<HiSysEventBaseList
 int32_t HiSysEventBaseManager::Query(struct QueryArg& arg, std::vector<QueryRule>& rules,
     std::shared_ptr<HiSysEventBaseQueryCallback> callback)
 {
-    auto proxy = std::make_unique<HiSysEventDelegate>();
+    auto proxy = std::unique_ptr<HiSysEventDelegate>(new HiSysEventDelegate());
     if (proxy != nullptr) {
         return proxy->Query(arg, rules, callback);
     }

@@ -22,6 +22,7 @@
 #include <string>
 #include <sstream>
 #include <vector>
+#include <cstddef>
 
 #include "encoded_param.h"
 #include "def.h"
@@ -44,30 +45,59 @@ namespace HiviewDFX {
 
 static constexpr char DOMAIN_MASKS_DEF[] = DOMAIN_MASKS;
 
+// -----------------------------------------------------------------------------
+// C++11 constexpr string helpers
+// -----------------------------------------------------------------------------
+namespace Detail {
+
+constexpr std::size_t NPOS = static_cast<std::size_t>(-1);
+
+constexpr std::size_t StrLen(const char* s)
+{
+    return *s == '\0' ? 0 : 1 + StrLen(s + 1);
+}
+
+constexpr std::size_t FindChar(const char* s, char c, std::size_t pos)
+{
+    return s[pos] == '\0' ? NPOS : (s[pos] == c ? pos : FindChar(s, c, pos + 1));
+}
+
+constexpr bool StrEqualN(const char* a, const char* b, std::size_t n, std::size_t i = 0)
+{
+    return i >= n ? true : (a[i] == b[i] && StrEqualN(a, b, n, i + 1));
+}
+
+} // namespace Detail
+
 // split domain masks by '|', then compare with str
-template<const std::string_view& str, const std::string_view& masks, std::string::size_type pos = 0>
+template<const char* domain, const char* masks, std::size_t pos = 0>
 struct IsMaskedImpl {
-    inline static constexpr auto newpos = masks.find('|', pos);
-    inline static constexpr bool value =
-        IsMaskedImpl<str, masks, (newpos != std::string_view::npos) ? pos + 1 : newpos>::value ||
-        (pos != newpos && pos != masks.size() &&
-            masks.substr(pos, (newpos != std::string_view::npos) ? newpos - pos : str.size() - pos).compare(str) == 0);
+    static constexpr std::size_t newpos = Detail::FindChar(masks, '|', pos);
+    static constexpr std::size_t subLen =
+        (newpos == Detail::NPOS) ? Detail::StrLen(masks + pos) : (newpos - pos);
+    static constexpr bool matchHere =
+        (Detail::StrLen(domain) == subLen) &&
+        Detail::StrEqualN(masks + pos, domain, subLen);
+    static constexpr bool value =
+        matchHere ||
+        (newpos != Detail::NPOS && IsMaskedImpl<domain, masks, newpos + 1>::value);
 };
 
-template<const std::string_view& str, const std::string_view& masks>
-struct IsMaskedImpl<str, masks, std::string_view::npos> {
-    inline static constexpr bool value = false;
+template<const char* domain, const char* masks>
+struct IsMaskedImpl<domain, masks, Detail::NPOS> {
+    static constexpr bool value = false;
 };
 
 template<const char* domain, const char* domainMasks>
 struct IsMaskedCvt {
-    inline static constexpr std::string_view domainView {domain};
-    inline static constexpr std::string_view domainMasksView {domainMasks};
-    inline static constexpr bool value = IsMaskedImpl<domainView, domainMasksView>::value;
+    static constexpr bool value = IsMaskedImpl<domain, domainMasks>::value;
 };
 
+// variable template `isMasked<domain>` replaced by struct template
 template<const char* domain>
-inline static constexpr bool isMasked = IsMaskedCvt<domain, DOMAIN_MASKS_DEF>::value;
+struct IsMasked {
+    static constexpr bool value = IsMaskedCvt<domain, DOMAIN_MASKS_DEF>::value;
+};
 
 class HiSysEvent {
 public:
@@ -289,7 +319,9 @@ public:
         return InnerWrite(domain, eventName, type, timeStamp, keyValues...);
     }
 
-    template<const char* domain, typename... Types, std::enable_if_t<!isMasked<domain>>* = nullptr>
+    // unmasked overload: std::enable_if_t<!isMasked<domain>>  ->  enable_if<!IsMasked<domain>::value>::type
+    template<const char* domain, typename... Types,
+             typename std::enable_if<!IsMasked<domain>::value>::type* = nullptr>
     static int Write(const char* func, int64_t line, const std::string& eventName,
         EventType type, Types... keyValues)
     {
@@ -313,8 +345,11 @@ public:
         return InnerWrite(std::string(domain), eventName, type, timeStamp, keyValues...);
     }
 
-    template<const char* domain, typename... Types, std::enable_if_t<isMasked<domain>>* = nullptr>
-    inline static constexpr int Write(const char*, int64_t, const std::string&, EventType, Types...)
+    // masked overload: std::enable_if_t<isMasked<domain>>  ->  enable_if<IsMasked<domain>::value>::type
+    // C++11 下 constexpr 函数不能带 std::string 参数，去掉 constexpr
+    template<const char* domain, typename... Types,
+             typename std::enable_if<IsMasked<domain>::value>::type* = nullptr>
+    static int Write(const char*, int64_t, const std::string&, EventType, Types...)
     {
         // do nothing
         return ERR_DOMAIN_MASKED;
@@ -781,6 +816,32 @@ private:
     static void AppendParam(EventBase& eventBase, const HiSysEventParam& param);
 };
 
+// -----------------------------------------------------------------------------
+// C++11 replacement for `if constexpr`
+// -----------------------------------------------------------------------------
+namespace Detail {
+
+template<const char* domain, bool masked>
+struct WriteIfMasked {
+    template<typename... Types>
+    static int Call(const char*, int64_t, const std::string&, HiSysEvent::EventType, Types...)
+    {
+        return ERR_DOMAIN_MASKED;
+    }
+};
+
+template<const char* domain>
+struct WriteIfMasked<domain, false> {
+    template<typename... Types>
+    static int Call(const char* func, int64_t line, const std::string& eventName,
+        HiSysEvent::EventType type, Types... keyValues)
+    {
+        return HiSysEvent::Write<domain>(func, line, eventName, type, keyValues...);
+    }
+};
+
+} // namespace Detail
+
 /**
  * @brief Macro interface for writing system event.
  * @param domain      event domain.
@@ -791,14 +852,9 @@ private:
  *     less than 0 means failure.
  */
 #define HiSysEventWrite(domain, eventName, type, ...) \
-({ \
-    int hiSysEventWriteRet2023___ = OHOS::HiviewDFX::ERR_DOMAIN_MASKED; \
-    if constexpr (!OHOS::HiviewDFX::isMasked<domain>) { \
-        hiSysEventWriteRet2023___ = OHOS::HiviewDFX::HiSysEvent::Write<domain>(__FUNCTION__, __LINE__, \
-            eventName, type, ##__VA_ARGS__); \
-    } \
-    hiSysEventWriteRet2023___; \
-})
+    OHOS::HiviewDFX::Detail::WriteIfMasked<domain, OHOS::HiviewDFX::IsMasked<domain>::value>::Call( \
+        __FUNCTION__, __LINE__, eventName, type, ##__VA_ARGS__)
+
 } // namespace HiviewDFX
 } // namespace OHOS
 
