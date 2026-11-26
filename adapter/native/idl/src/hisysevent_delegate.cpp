@@ -17,25 +17,14 @@
 
 #include <memory>
 
-#include "file_util.h"
 #include "hilog/log.h"
-#include "hisysevent_listener_proxy.h"
-#include "hisysevent_query_proxy.h"
-#include "if_system_ability_manager.h"
-#include "ipc_skeleton.h"
-#include "iservice_registry.h"
+#include "hisysevent_callback_stub.h"
 #include "query_argument.h"
 #include "ret_code.h"
-#ifdef STORAGE_SERVICE_ENABLE
-#include "storage_acl.h"
-#endif
+#include "samgr_lite.h"
 #include "sys_event_service_proxy.h"
-#include "system_ability_definition.h"
 
 using namespace std;
-#ifdef STORAGE_SERVICE_ENABLE
-using namespace OHOS::StorageDaemon;
-#endif
 
 #undef LOG_DOMAIN
 #define LOG_DOMAIN 0xD002D08
@@ -47,57 +36,55 @@ namespace OHOS {
 namespace HiviewDFX {
 
 namespace {
-const std::string EVENT_DIR = "/data/storage/el2/base/cache/hiview/event";
-#ifdef STORAGE_SERVICE_ENABLE
-const std::string BASE_DIR = "/data/storage/el2/base";
-const std::string CACHE_DIR = "/data/storage/el2/base/cache";
-const std::string HIVIEW_DIR = "/data/storage/el2/base/cache/hiview";
-const std::string PARENT_DIR_PERMISSION = "g:1201:x";
-const std::string SUB_DIR_PERMISSION = "g:1201:rwx";
-constexpr int ACL_SUCC = 0;
-#endif
+const std::string SYS_EVENT_SERVICE = "SysEventService";
 }
 
 int32_t HiSysEventDelegate::AddListener(const std::shared_ptr<HiSysEventBaseListener> listener,
     const std::vector<ListenerRule>& rules)
 {
-    auto service = GetSysEventService();
-    if (service == nullptr) {
+    auto proxy = GetSysEventService();
+    if (proxy == nullptr) {
         HILOG_ERROR(LOG_CORE, "Fail to get service.");
         return ERR_SYS_EVENT_SERVICE_NOT_FOUND;
     }
     std::vector<SysEventRule> eventRules;
     ConvertListenerRule(rules, eventRules);
 
-    if (!spListenerCallBack) {
-        spListenerCallBack = new OHOS::HiviewDFX::HiSysEventListenerProxy(listener);
+    /* small设备：回调身份必须是客户端进程内的匿名接收stub（服务端通过
+       SendRequest主动推送事件到该SvcIdentity），不能用服务端自身的
+       SAMGR_GetRemoteIdentity，否则事件无法回推客户端。 */
+    HiSysEventCallbackStub::GetInstance().AddListener(listener);
+    if (!isListenerCallbackSet_) {
+        listenerCallback_ = HiSysEventCallbackStub::GetInstance().GetSvcIdentity();
+        isListenerCallbackSet_ = true;
     }
 
-    SysEventServiceProxy sysEventService(service);
-    service->RemoveDeathRecipient(spListenerCallBack->GetCallbackDeathRecipient());
-    return sysEventService.AddListener(eventRules, spListenerCallBack);
+    SysEventServiceProxy serviceProxy(proxy);
+    return serviceProxy.AddListener(eventRules, listenerCallback_);
 }
 
 int32_t HiSysEventDelegate::RemoveListener(const std::shared_ptr<HiSysEventBaseListener> listener)
 {
-    if (!spListenerCallBack) {
+    (void)listener;
+    if (!isListenerCallbackSet_) {
         return ERR_LISTENER_NOT_EXIST;
     }
-    auto service = GetSysEventService();
-    if (service == nullptr) {
+    HiSysEventCallbackStub::GetInstance().RemoveListener(listener);
+    auto proxy = GetSysEventService();
+    if (proxy == nullptr) {
         HILOG_ERROR(LOG_CORE, "Fail to get service.");
         return ERR_SYS_EVENT_SERVICE_NOT_FOUND;
     }
-    SysEventServiceProxy sysEventService(service);
-    return sysEventService.RemoveListener(spListenerCallBack);
+    SysEventServiceProxy serviceProxy(proxy);
+    return serviceProxy.RemoveListener(listenerCallback_);
 }
 
 int32_t HiSysEventDelegate::Query(const struct QueryArg& arg,
     const std::vector<QueryRule>& rules,
     const std::shared_ptr<HiSysEventBaseQueryCallback> callback) const
 {
-    auto service = GetSysEventService();
-    if (service == nullptr) {
+    auto proxy = GetSysEventService();
+    if (proxy == nullptr) {
         HILOG_ERROR(LOG_CORE, "Fail to get service.");
         return ERR_SYS_EVENT_SERVICE_NOT_FOUND;
     }
@@ -105,82 +92,12 @@ int32_t HiSysEventDelegate::Query(const struct QueryArg& arg,
     std::vector<SysEventQueryRule> hospRules;
     ConvertQueryRule(rules, hospRules);
 
-    sptr<HiSysEventQueryProxy> spCallBack(new OHOS::HiviewDFX::HiSysEventQueryProxy(callback));
-
-    SysEventServiceProxy sysEventService(service);
+    /* small设备：查询结果由服务端异步回推到客户端匿名接收stub */
+    HiSysEventCallbackStub::GetInstance().SetQueryCallback(callback);
+    SvcIdentity queryCallback = HiSysEventCallbackStub::GetInstance().GetSvcIdentity();
+    SysEventServiceProxy serviceProxy(proxy);
     QueryArgument queryArgument(arg.beginTime, arg.endTime, arg.maxEvents, arg.fromSeq, arg.toSeq);
-    return sysEventService.Query(queryArgument, hospRules, spCallBack);
-}
-
-int64_t HiSysEventDelegate::Export(const struct QueryArg& arg, const std::vector<QueryRule>& rules) const
-{
-    auto service = GetSysEventService();
-    if (service == nullptr) {
-        HILOG_ERROR(LOG_CORE, "Fail to get service.");
-        return ERR_SYS_EVENT_SERVICE_NOT_FOUND;
-    }
-    auto res = CreateHiviewDir();
-    if (!res) {
-        HILOG_ERROR(LOG_CORE, "Fail to create hiview dir.");
-        return ERR_SYS_EVENT_SERVICE_NOT_FOUND;
-    }
-    res = SetDirPermission();
-    if (!res) {
-        HILOG_ERROR(LOG_CORE, "Fail to set ACL permission.");
-        return ERR_SYS_EVENT_SERVICE_NOT_FOUND;
-    }
-    std::vector<SysEventQueryRule> hospRules;
-    ConvertQueryRule(rules, hospRules);
-    SysEventServiceProxy sysEventService(service);
-    QueryArgument queryArgument(arg.beginTime, arg.endTime, arg.maxEvents, arg.fromSeq, arg.toSeq);
-    int64_t result = 0;
-    if (auto retCode = sysEventService.Export(queryArgument, hospRules, result); retCode != IPC_CALL_SUCCEED) {
-        HILOG_ERROR(LOG_CORE, "Fail to invoke interface Export.");
-        return retCode;
-    }
-    return result;
-}
-
-int64_t HiSysEventDelegate::Subscribe(const std::vector<QueryRule>& rules) const
-{
-    auto service = GetSysEventService();
-    if (service == nullptr) {
-        HILOG_ERROR(LOG_CORE, "Fail to get service.");
-        return ERR_SYS_EVENT_SERVICE_NOT_FOUND;
-    }
-
-    auto res = CreateHiviewDir();
-    if (!res) {
-        HILOG_ERROR(LOG_CORE, "Fail to create hiview dir.");
-        return ERR_SYS_EVENT_SERVICE_NOT_FOUND;
-    }
-    res = SetDirPermission();
-    if (!res) {
-        HILOG_ERROR(LOG_CORE, "Fail to set ACL permission.");
-        return ERR_SYS_EVENT_SERVICE_NOT_FOUND;
-    }
-
-    std::vector<SysEventQueryRule> hospRules;
-    ConvertQueryRule(rules, hospRules);
-
-    SysEventServiceProxy sysEventService(service);
-    int64_t result = 0;
-    if (auto retCode = sysEventService.AddSubscriber(hospRules, result); retCode != IPC_CALL_SUCCEED) {
-        HILOG_ERROR(LOG_CORE, "Fail to invoke interface Subscribe.");
-        return retCode;
-    }
-    return result;
-}
-
-int32_t HiSysEventDelegate::Unsubscribe() const
-{
-    auto service = GetSysEventService();
-    if (service == nullptr) {
-        HILOG_ERROR(LOG_CORE, "Fail to get service.");
-        return ERR_SYS_EVENT_SERVICE_NOT_FOUND;
-    }
-    SysEventServiceProxy sysEventService(service);
-    return sysEventService.RemoveSubscriber();
+    return serviceProxy.Query(queryArgument, hospRules, queryCallback);
 }
 
 void HiSysEventDelegate::ConvertListenerRule(const std::vector<ListenerRule>& rules,
@@ -210,61 +127,22 @@ void HiSysEventDelegate::ConvertQueryRule(const std::vector<QueryRule>& rules,
 
 void HiSysEventDelegate::BinderFunc()
 {
-    IPCSkeleton::JoinWorkThread();
+    /* samgr_lite匿名接收stub（hisysevent_callback_stub）由IPC框架按cookie分发，
+       无需额外binder工作线程，保持空实现以对齐standard接口面 */
 }
 
-sptr<IRemoteObject> HiSysEventDelegate::GetSysEventService() const
+IClientProxy* HiSysEventDelegate::GetSysEventService() const
 {
-    sptr<ISystemAbilityManager> sam = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
-    if (sam == nullptr) {
+    IUnknown* iUnknown = SAMGR_GetInstance()->GetDefaultFeatureApi(SYS_EVENT_SERVICE.c_str());
+    if (iUnknown == nullptr) {
         return nullptr;
     }
-    return sam->CheckSystemAbility(DFX_SYS_EVENT_SERVICE_ABILITY_ID);
-}
-
-bool HiSysEventDelegate::CreateHiviewDir() const
-{
-    if (FileUtil::IsFileExists(EVENT_DIR)) {
-        return true;
+    IClientProxy* proxy = nullptr;
+    int ret = iUnknown->QueryInterface(iUnknown, CLIENT_PROXY_VER, reinterpret_cast<void**>(&proxy));
+    if (ret != EC_SUCCESS || proxy == nullptr) {
+        return nullptr;
     }
-    if (!FileUtil::ForceCreateDirectory(EVENT_DIR)) {
-        HILOG_ERROR(LOG_CORE, "failed to create event dir, errno=%{public}d.", errno);
-        return false;
-    }
-    return true;
-}
-
-bool HiSysEventDelegate::SetDirPermission() const
-{
-#ifdef STORAGE_SERVICE_ENABLE
-    int aclBaseRet = AclSetAccess(BASE_DIR, PARENT_DIR_PERMISSION);
-    if (aclBaseRet != ACL_SUCC) {
-        HILOG_ERROR(LOG_CORE, "Set ACL failed , baseDirPath= %{public}s ret = %{public}d!!!!",
-            BASE_DIR.c_str(), aclBaseRet);
-        return false;
-    }
-    int aclCacheRet = AclSetAccess(CACHE_DIR, PARENT_DIR_PERMISSION);
-    if (aclCacheRet != ACL_SUCC) {
-        HILOG_ERROR(LOG_CORE, "Set ACL failed , cacheDirPath= %{public}s ret = %{public}d!!!!",
-            CACHE_DIR.c_str(), aclCacheRet);
-        return false;
-    }
-    int aclHiviewRet = AclSetAccess(HIVIEW_DIR, PARENT_DIR_PERMISSION);
-    if (aclHiviewRet != ACL_SUCC) {
-        HILOG_ERROR(LOG_CORE, "Set ACL failed , hiviewDirPath= %{public}s ret = %{public}d!!!!",
-            HIVIEW_DIR.c_str(), aclHiviewRet);
-        return false;
-    }
-    int aclRet = AclSetAccess(EVENT_DIR, SUB_DIR_PERMISSION);
-    if (aclRet != ACL_SUCC) {
-        HILOG_ERROR(LOG_CORE, "Set ACL failed , eventDirPath= %{public}s ret = %{public}d!!!!",
-            EVENT_DIR.c_str(), aclRet);
-        return false;
-    }
-    return true;
-#else
-    return false;
-#endif // STORAGE_SERVICE_ENABLE
+    return proxy;
 }
 
 } // namespace HiviewDFX

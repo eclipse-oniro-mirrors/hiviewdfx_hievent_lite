@@ -17,52 +17,52 @@
 
 namespace OHOS {
 namespace HiviewDFX {
-bool SysEventRule::Marshalling(Parcel& parcel) const
+bool SysEventRule::Marshalling(IpcIo& io) const
 {
-    if (!parcel.WriteString(domain)) {
+    if (!WriteString(&io, domain.c_str())) {
         return false;
     }
-    if (!parcel.WriteString(eventName)) {
+    if (!WriteString(&io, eventName.c_str())) {
         return false;
     }
-    if (!parcel.WriteString(tag)) {
+    if (!WriteString(&io, tag.c_str())) {
         return false;
     }
-    if (!parcel.WriteUint32(ruleType)) {
+    if (!WriteUint32(&io, ruleType)) {
         return false;
     }
-    if (!parcel.WriteUint32(eventType)) {
+    if (!WriteUint32(&io, eventType)) {
         return false;
     }
     return true;
 }
 
-SysEventRule* SysEventRule::Unmarshalling(Parcel& parcel)
+bool SysEventRule::Unmarshalling(IpcIo& io, SysEventRule& rule)
 {
-    SysEventRule* ret = new(std::nothrow) SysEventRule();
-    if (ret == nullptr) {
-        return ret;
+    size_t len = 0;
+    uint8_t* str = nullptr;
+    str = ReadString(&io, &len);
+    if (str == nullptr) {
+        return false;
     }
-    if (!parcel.ReadString(ret->domain)) {
-        goto error;
+    rule.domain = std::string(reinterpret_cast<const char*>(str), len);
+    str = ReadString(&io, &len);
+    if (str == nullptr) {
+        return false;
     }
-    if (!parcel.ReadString(ret->eventName)) {
-        goto error;
+    rule.eventName = std::string(reinterpret_cast<const char*>(str), len);
+    str = ReadString(&io, &len);
+    if (str == nullptr) {
+        return false;
     }
-    if (!parcel.ReadString(ret->tag)) {
-        goto error;
+    rule.tag = std::string(reinterpret_cast<const char*>(str), len);
+    if (!ReadUint32(&io, &rule.ruleType)) {
+        return false;
     }
-    if (!parcel.ReadUint32(ret->ruleType)) {
-        goto error;
+    if (!ReadUint32(&io, &rule.eventType)) {
+        return false;
     }
-    if (!parcel.ReadUint32(ret->eventType)) {
-        goto error;
-    }
-    return ret;
-error:
-    delete ret;
-    ret = nullptr;
-    return nullptr;
+    return true;
 }
 } // namespace HiviewDFX
 } // namespace OHOS

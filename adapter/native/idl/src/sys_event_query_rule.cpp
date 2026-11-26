@@ -17,52 +17,64 @@
 
 namespace OHOS {
 namespace HiviewDFX {
-bool SysEventQueryRule::Marshalling(Parcel& parcel) const
+bool SysEventQueryRule::Marshalling(IpcIo& io) const
 {
-    if (!parcel.WriteUint32(eventType)) {
+    if (!WriteString(&io, domain.c_str())) {
         return false;
     }
-    if (!parcel.WriteUint32(ruleType)) {
+    if (!WriteUint32(&io, static_cast<uint32_t>(eventList.size()))) {
         return false;
     }
-    if (!parcel.WriteString(domain)) {
+    for (const auto& event : eventList) {
+        if (!WriteString(&io, event.c_str())) {
+            return false;
+        }
+    }
+    if (!WriteUint32(&io, ruleType)) {
         return false;
     }
-    if (!parcel.WriteString(condition)) {
+    if (!WriteUint32(&io, eventType)) {
         return false;
     }
-    if (!parcel.WriteStringVector(eventList)) {
+    if (!WriteString(&io, condition.c_str())) {
         return false;
     }
     return true;
 }
 
-SysEventQueryRule* SysEventQueryRule::Unmarshalling(Parcel& parcel)
+bool SysEventQueryRule::Unmarshalling(IpcIo& io, SysEventQueryRule& rule)
 {
-    SysEventQueryRule* ret = new SysEventQueryRule();
-    if (ret == nullptr) {
-        return ret;
+    size_t len = 0;
+    uint8_t* str = nullptr;
+    str = ReadString(&io, &len);
+    if (str == nullptr) {
+        return false;
     }
-    if (!parcel.ReadUint32(ret->eventType)) {
-        goto error;
+    rule.domain = std::string(reinterpret_cast<const char*>(str), len);
+    uint32_t eventNum = 0;
+    if (!ReadUint32(&io, &eventNum)) {
+        return false;
     }
-    if (!parcel.ReadUint32(ret->ruleType)) {
-        goto error;
+    rule.eventList.clear();
+    for (uint32_t i = 0; i < eventNum; ++i) {
+        str = ReadString(&io, &len);
+        if (str == nullptr) {
+            return false;
+        }
+        rule.eventList.emplace_back(reinterpret_cast<const char*>(str), len);
     }
-    if (!parcel.ReadString(ret->domain)) {
-        goto error;
+    if (!ReadUint32(&io, &rule.ruleType)) {
+        return false;
     }
-    if (!parcel.ReadString(ret->condition)) {
-        goto error;
+    if (!ReadUint32(&io, &rule.eventType)) {
+        return false;
     }
-    if (!parcel.ReadStringVector(&(ret->eventList))) {
-        goto error;
+    str = ReadString(&io, &len);
+    if (str == nullptr) {
+        return false;
     }
-    return ret;
-error:
-    delete ret;
-    ret = nullptr;
-    return nullptr;
+    rule.condition = std::string(reinterpret_cast<const char*>(str), len);
+    return true;
 }
 } // namespace HiviewDFX
 } // namespace OHOS

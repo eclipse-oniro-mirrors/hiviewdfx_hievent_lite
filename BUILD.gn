@@ -11,6 +11,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import("//build/lite/config/component/lite_component.gni")
+
 declare_args() {
   hievent_lite_fault_file_size = 1024
   hievent_lite_ue_file_size = 1024
@@ -18,12 +20,12 @@ declare_args() {
   hievent_lite_cache_size = 256
   hievent_lite_file_buffer_size = 128
   hievent_lite_customize_implementation = false
-  hievent_lite_mini = false
 }
 
 static_library("hievent_lite_static") {
   sources = [
-    "frameworks/hiview_event.c"
+    "frameworks/hiview_event.c",
+    "frameworks/hiview_output_event.c",
   ]
   defines = [
     "FAULT_EVENT_FILE_SIZE=$hievent_lite_fault_file_size",
@@ -42,12 +44,6 @@ static_library("hievent_lite_static") {
   ]
   public_configs = [ "//base/hiviewdfx/hiview_lite:hiview_lite_config" ]
   deps = [ "//base/hiviewdfx/hiview_lite" ]
-  if (hievent_lite_mini == true) {
-    sources += ["frameworks/hiview_output_event_mini.c"]
-    defines += ["HIEVENT_LITE_MINI"]  
-  } else {
-    sources += ["frameworks/hiview_output_event.c"]
-  }
 }
 
 group("hievent_lite") {
@@ -55,5 +51,30 @@ group("hievent_lite") {
     public_configs = [ "//base/hiviewdfx/hiview_lite:hiview_lite_config" ]
   } else {
     public_deps = [ ":hievent_lite_static" ]
+  }
+}
+
+# small设备hisysevent客户端（打点/订阅/查询/工具，接口对齐standard hisysevent）
+declare_args() {
+  # small设备是否使能hisysevent命令行工具（hisysevent -r/-l/-t/-c）
+  hisysevent_small_enable_tool = true
+
+  # small设备是否使能hisysevent JS接口（基于ace_engine_lite JSI，默认关闭，后续迭代使能）
+  hisysevent_small_enable_js = false
+}
+
+lite_component("hisysevent_small") {
+  features = [
+    "interfaces/native/innerkits/hisysevent:libhisysevent",
+    "adapter/native/idl:sys_event_impl_client",
+    "interfaces/native/innerkits/hisysevent_manager:libhisyseventmanager",
+    "frameworks/native/util:hisysevent_util",
+  ]
+
+  if (hisysevent_small_enable_tool) {
+    features += [ "frameworks/native:hisysevent" ]
+  }
+  if (hisysevent_small_enable_js) {
+    features += [ "interfaces/js/kits/jsi:hisysevent_jsi" ]
   }
 }

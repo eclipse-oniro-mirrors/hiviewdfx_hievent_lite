@@ -36,9 +36,6 @@ public:
     static int32_t RemoveListener(std::shared_ptr<HiSysEventBaseListener> listener);
     static int32_t Query(struct QueryArg& arg, std::vector<QueryRule>& rules,
         std::shared_ptr<HiSysEventBaseQueryCallback> callback);
-    static int64_t Export(struct QueryArg& arg, std::vector<QueryRule>& rules);
-    static int64_t Subscribe(std::vector<QueryRule>& rules);
-    static int32_t Unsubscribe();
 };
 } // namespace HiviewDFX
 } // namespace OHOS

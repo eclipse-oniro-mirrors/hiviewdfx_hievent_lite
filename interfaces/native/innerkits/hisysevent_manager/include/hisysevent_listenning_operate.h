@@ -31,8 +31,8 @@ public:
 
 public:
     virtual int32_t AddListener(const std::shared_ptr<HiSysEventBaseListener> listener,
-        const std::vector<ListenerRule>& rules);
-    virtual int32_t RemoveListener(const std::shared_ptr<HiSysEventBaseListener> listener);
+        const std::vector<ListenerRule>& rules) = 0;
+    virtual int32_t RemoveListener(const std::shared_ptr<HiSysEventBaseListener> listener) = 0;
 
 private:
     HiSysEventListenningOperate(const HiSysEventListenningOperate&) = delete;

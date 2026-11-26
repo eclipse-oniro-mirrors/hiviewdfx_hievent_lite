@@ -20,12 +20,12 @@
 #include <iosfwd>
 #include <string>
 
-#include "parcel.h"
 #include "rule_type.h"
+#include "serializer.h"
 
 namespace OHOS {
 namespace HiviewDFX {
-class SysEventRule : public Parcelable {
+class SysEventRule {
 public:
     SysEventRule() {};
     SysEventRule(const std::string& domain, const std::string& eventName,
@@ -38,8 +38,8 @@ public:
         : SysEventRule("", "", tag, ruleType, eventType) {}
     ~SysEventRule() = default;
 
-    bool Marshalling(Parcel& parcel) const override;
-    static SysEventRule* Unmarshalling(Parcel& parcel);
+    bool Marshalling(IpcIo& io) const;
+    static bool Unmarshalling(IpcIo& io, SysEventRule& rule);
 
     std::string domain;
     std::string eventName;

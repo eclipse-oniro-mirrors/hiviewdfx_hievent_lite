@@ -11,73 +11,35 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import("//build/ohos.gni")
-
-declare_args() {
-  hiviewdfx_hitrace_enabaled = false
-  if (defined(global_parts_info) &&
-      defined(global_parts_info.hiviewdfx_hitrace)) {
-    hiviewdfx_hitrace_enabaled = true
-  }
-}
+import("//build/lite/config/component/lite_component.gni")
 
 config("hisysevent_config") {
-  visibility = [ "*:*" ]
-
-  include_dirs = [ "//base/hiviewdfx/hisysevent/interfaces/native/innerkits/hisysevent/include" ]
+  include_dirs = [
+    "include",
+    "//base/hiviewdfx/hilog_lite/interfaces/native/innerkits/hilog",
+    "//base/hiviewdfx/hilog_lite/interfaces/native/innerkits",
+    "//third_party/bounds_checking_function/include",
+  ]
 }
 
-ohos_shared_library("libhisysevent") {
-  branch_protector_ret = "pac_ret"
-
-  cflags_cc = [ "-Os" ]
-
-  configs = [ ":hisysevent_config" ]
+static_library("libhisysevent") {
+  sources = [
+    "src/encoded_param.cpp",
+    "src/event_socket_factory.cpp",
+    "src/hisysevent.cpp",
+    "src/hisysevent_c.cpp",
+    "src/raw_data.cpp",
+    "src/raw_data_base_def.cpp",
+    "src/raw_data_encoder.cpp",
+    "src/stringfilter.cpp",
+    "src/transport.cpp",
+    "src/write_controller.cpp",
+  ]
 
   public_configs = [ ":hisysevent_config" ]
 
-  sources = [
-    "encoded_param.cpp",
-    "event_socket_factory.cpp",
-    "hisysevent.cpp",
-    "hisysevent_c.cpp",
-    "raw_data.cpp",
-    "raw_data_base_def.cpp",
-    "raw_data_encoder.cpp",
-    "stringfilter.cpp",
-    "transport.cpp",
-    "write_controller.cpp",
+  public_deps = [
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//third_party/bounds_checking_function:libsec_shared",
   ]
-
-  output_name = "libhisysevent"
-
-  install_enable = true
-
-  part_name = "hisysevent"
-
-  install_images = [
-    "system",
-    "updater",
-  ]
-
-  subsystem_name = "hiviewdfx"
-
-  innerapi_tags = [
-    "chipsetsdk_sp",
-    "platformsdk",
-    "sasdk",
-  ]
-
-  version_script = "libhisysevent.map"
-
-  external_deps = [
-    "bounds_checking_function:libsec_shared",
-    "hilog:libhilog",
-  ]
-
-  defines = []
-  if (hiviewdfx_hitrace_enabaled) {
-    external_deps += [ "hitrace:libhitracechain" ]
-    defines += [ "HIVIEWDFX_HITRACE_ENABLED" ]
-  }
 }

@@ -17,6 +17,7 @@
 #define HISYSEVENT_INTERFACE_ENCODE_INCLUDE_ENCODED_PARAM_H
 
 #include <cstdarg>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <memory>

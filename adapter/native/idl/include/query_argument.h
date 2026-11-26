@@ -16,11 +16,13 @@
 #ifndef OHOS_HIVIEWDFX_QUERY_ARGUMENT_H
 #define OHOS_HIVIEWDFX_QUERY_ARGUMENT_H
 
-#include "parcel.h"
+#include <cstdint>
+
+#include "serializer.h"
 
 namespace OHOS {
 namespace HiviewDFX {
-class QueryArgument : public Parcelable {
+class QueryArgument {
 public:
     QueryArgument() {}
     QueryArgument(int64_t beginTime, int64_t endTime, int32_t maxEvents = 0,
@@ -28,8 +30,8 @@ public:
         : beginTime(beginTime), endTime(endTime), maxEvents(maxEvents), fromSeq(fromSeq), toSeq(toSeq) {}
     ~QueryArgument() {}
 
-    bool Marshalling(Parcel& parcel) const override;
-    static QueryArgument* Unmarshalling(Parcel& parcel);
+    bool Marshalling(IpcIo& io) const;
+    static bool Unmarshalling(IpcIo& io, QueryArgument& arg);
 
     int64_t beginTime = -1;
     int64_t endTime = -1;

@@ -22,12 +22,12 @@
 
 #include "hisysevent_base_listener.h"
 #include "hisysevent_base_query_callback.h"
-#include "hisysevent_listener_proxy.h"
 #include "hisysevent_listenning_operate.h"
 #include "hisysevent_manager.h"
+#include "iproxy_client.h"
+#include "query_argument.h"
 #include "sys_event_query_rule.h"
 #include "sys_event_rule.h"
-#include "system_ability_definition.h"
 
 namespace OHOS {
 namespace HiviewDFX {
@@ -41,21 +41,18 @@ public:
     int32_t RemoveListener(const std::shared_ptr<HiSysEventBaseListener> listener);
     int32_t Query(const struct QueryArg& arg, const std::vector<QueryRule>& rules,
         const std::shared_ptr<HiSysEventBaseQueryCallback> callback) const;
-    int64_t Export(const struct QueryArg& arg, const std::vector<QueryRule>& rules) const;
-    int64_t Subscribe(const std::vector<QueryRule>& rules) const;
-    int32_t Unsubscribe() const;
 
 private:
     void ConvertListenerRule(const std::vector<ListenerRule>& rules,
         std::vector<SysEventRule>& sysRules) const;
     void ConvertQueryRule(const std::vector<QueryRule>& rules,
         std::vector<SysEventQueryRule>& sysRules) const;
-    sptr<IRemoteObject> GetSysEventService() const;
-    bool CreateHiviewDir() const;
-    bool SetDirPermission() const;
+    IClientProxy* GetSysEventService() const;
 
 private:
-    sptr<HiSysEventListenerProxy> spListenerCallBack = nullptr;
+    bool isListenerCallbackSet_ = false;
+    SvcIdentity listenerCallback_ = { IPC_INVALID_HANDLE, 0, 0 };
+    SvcIdentity queryCallback_ = { IPC_INVALID_HANDLE, 0, 0 };
 };
 } // namespace HiviewDFX
 } // namespace OHOS

@@ -21,12 +21,12 @@
 #include <string>
 #include <vector>
 
-#include "parcel.h"
 #include "rule_type.h"
+#include "serializer.h"
 
 namespace OHOS {
 namespace HiviewDFX {
-class SysEventQueryRule : public Parcelable {
+class SysEventQueryRule {
 public:
     SysEventQueryRule() {};
     SysEventQueryRule(const std::string& domain, const std::vector<std::string>& events,
@@ -34,8 +34,8 @@ public:
         : domain(domain), eventList(events), ruleType(ruleType), eventType(eventType), condition(cond) {};
     ~SysEventQueryRule() {}
 
-    bool Marshalling(Parcel& parcel) const override;
-    static SysEventQueryRule* Unmarshalling(Parcel& parcel);
+    bool Marshalling(IpcIo& io) const;
+    static bool Unmarshalling(IpcIo& io, SysEventQueryRule& rule);
 
     std::string domain;
     std::vector<std::string> eventList;

@@ -91,7 +91,6 @@ public:
         static constexpr char ARKTS_RUNTIME[] = "ARKTS_RUNTIME";
         static constexpr char ARKTS_TASKPOOL[] = "ARKTS_TASKPOOL";
         static constexpr char ARKWEB_UE[] = "ARKWEB_UE";
-        static constexpr char ASSESSMENT_UE[] = "ASSESSMENT_UE";
         static constexpr char AUDIO[] = "AUDIO";
         static constexpr char AV_SESSION[] = "AV_SESSION";
         static constexpr char AV_CODEC[] = "AV_CODEC";
@@ -118,7 +117,6 @@ public:
         static constexpr char CODE_SIGN[] = "CODE_SIGN";
         static constexpr char COMMONEVENT[] = "COMMONEVENT";
         static constexpr char COMMUNICATION[] = "COMMUNICATION";
-        static constexpr char COMMUNICATION_UE[] = "COMMUNICATION_UE";
         static constexpr char COMPANION_AUTH[] = "COMPANION_AUTH";
         static constexpr char CONTAINER[] = "CONTAINER";
         static constexpr char CONTAINER_COMM[] = "CONTAINER_COMM";
@@ -128,7 +126,6 @@ public:
         static constexpr char DEVICE_AUTH[] = "DEVICE_AUTH";
         static constexpr char DEVICE_AUTH_UE[] = "DEVICE_AUTH_UE";
         static constexpr char DEVICE_PROFILE[] = "DEVICE_PROFILE";
-        static constexpr char DISK_DECRYPT_UE[] = "DISK_DECRYPT_UE";
         static constexpr char DISPLAY[] = "DISPLAY";
         static constexpr char DISTRIBUTED_AUDIO[] = "DISTAUDIO";
         static constexpr char DISTRIBUTED_CAMERA[] = "DISTCAMERA";
@@ -152,8 +149,8 @@ public:
         static constexpr char FILEMANAGEMENT[] = "FILEMANAGEMENT";
         static constexpr char FFRT[] = "FFRT";
         static constexpr char FOLDSTATE_UE[] = "FOLDSTATE_UE";
-        static constexpr char FORM_FWK_UE[] = "FORM_FWK_UE";
         static constexpr char FORM_MANAGER[] = "FORM_MANAGER";
+        static constexpr char FORM_FWK_UE[] = "FORM_FWK_UE";
         static constexpr char FP_SETTINGS[] = "FP_SETTINGS";
         static constexpr char FRAMEWORK[] = "FRAMEWORK";
         static constexpr char GLOBAL_I18N[] = "GLOBAL_I18N";
@@ -168,6 +165,8 @@ public:
         static constexpr char HUKS[] = "HUKS";
         static constexpr char IAWARE[] = "IAWARE";
         static constexpr char IFAA[] = "IFAA";
+        static constexpr char IFAA_UE[] = "IFAA_UE";
+        static constexpr char SOTER[] = "SOTER";
         static constexpr char IMS_UT[] = "IMS_UT";
         static constexpr char INIT[] = "INIT";
         static constexpr char INPUTMETHOD[] = "INPUTMETHOD";
@@ -182,6 +181,8 @@ public:
         static constexpr char LOCATION[] = "LOCATION";
         static constexpr char MEDICAL_SENSOR[] = "MEDICAL_SENSOR";
         static constexpr char MEMMGR[] = "MEMMGR";
+        static constexpr char MIGRATESERVER[] = "MIGRATESERVER";
+        static constexpr char MIGRATESERVER_UE[] = "MIGRATESERVER_UE";
         static constexpr char MISCDEVICE[] = "MISCDEVICE";
         static constexpr char MSDP[] = "MSDP";
         static constexpr char MSDP_USS_UE[] = "MSDP_USS_UE";
@@ -197,7 +198,6 @@ public:
         static constexpr char PIN_AUTH_SA[] = "PIN_AUTH_SA";
         static constexpr char POWER[] = "POWER";
         static constexpr char POWER_UE[] = "POWER_UE";
-        static constexpr char PRINT_PLUGIN_UE[] = "PRINT_PLUGIN_UE";
         static constexpr char PROFILER[] = "PROFILER";
         static constexpr char PUSH_MANAGER[] = "PUSH_MANAGER";
         static constexpr char RELIABILITY[] = "RELIABILITY";
@@ -212,7 +212,6 @@ public:
         static constexpr char SECURE_ELEMENT[] = "SECURE_ELEMENT";
         static constexpr char SECURITY_AUDIT[] = "SECURITY_AUDIT";
         static constexpr char SECURITY_GUARD[] = "SECURITY_GUARD";
-        static constexpr char SECURITY_UE[] = "SECURITY_UE";
         static constexpr char SEC_COMPONENT[] = "SEC_COMPONENT";
         static constexpr char SELECTIONFWK[] = "SELECTIONFWK";
         static constexpr char SENSOR[] = "SENSOR";
@@ -233,7 +232,9 @@ public:
         static constexpr char TV_ACCESSORY_UE[] = "TV_ACCESSORY_UE";
         static constexpr char UPDATE[] = "UPDATE";
         static constexpr char UPDATE_DUE[] = "UPDATE_DUE";
+        static constexpr char UPDATE_DUE_UE[] = "UPDATE_DUE_UE";
         static constexpr char UPDATE_OUC[] = "UPDATE_OUC";
+        static constexpr char UPDATE_OUC_UE[] = "UPDATE_OUC_UE";
         static constexpr char USB[] = "USB";
         static constexpr char USERIAM_FACE_HDF[] = "USERIAM_FACE_HDF";
         static constexpr char USERIAM_FP_HDF[] = "USERIAM_FP_HDF";
@@ -252,6 +253,7 @@ public:
         static constexpr char WEBVIEW[] = "WEBVIEW";
         static constexpr char WINDOW_MANAGER[] = "WINDOWMANAGER";
         static constexpr char WORK_SCHEDULER[] = "WORKSCHEDULER";
+        static constexpr char MMS_UE[] = "MMS_UE";
         static constexpr char OTHERS[] = "OTHERS";
     };
 
@@ -338,9 +340,6 @@ private:
         size_t paramCntWroteOffset_ = 0;
         struct Encoded::HiSysEventHeader header_ = {
             {0}, {0}, 0, 0, 0, 0, 0, 0, 0, 0
-        };
-        struct Encoded::TraceInfo traceInfo_ = {
-            0, 0, 0, 0
         };
         std::shared_ptr<Encoded::RawData> rawData_ = nullptr;
     };

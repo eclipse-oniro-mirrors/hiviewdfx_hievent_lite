@@ -17,52 +17,44 @@
 
 namespace OHOS {
 namespace HiviewDFX {
-bool QueryArgument::Marshalling(Parcel& parcel) const
+bool QueryArgument::Marshalling(IpcIo& io) const
 {
-    if (!parcel.WriteInt64(beginTime)) {
+    if (!WriteInt64(&io, beginTime)) {
         return false;
     }
-    if (!parcel.WriteInt64(endTime)) {
+    if (!WriteInt64(&io, endTime)) {
         return false;
     }
-    if (!parcel.WriteInt32(maxEvents)) {
+    if (!WriteInt32(&io, maxEvents)) {
         return false;
     }
-    if (!parcel.WriteInt64(fromSeq)) {
+    if (!WriteInt64(&io, fromSeq)) {
         return false;
     }
-    if (!parcel.WriteInt64(toSeq)) {
+    if (!WriteInt64(&io, toSeq)) {
         return false;
     }
     return true;
 }
 
-QueryArgument* QueryArgument::Unmarshalling(Parcel& parcel)
+bool QueryArgument::Unmarshalling(IpcIo& io, QueryArgument& arg)
 {
-    QueryArgument* ret = new(std::nothrow) QueryArgument();
-    if (ret == nullptr) {
-        return ret;
+    if (!ReadInt64(&io, &arg.beginTime)) {
+        return false;
     }
-    if (!parcel.ReadInt64(ret->beginTime)) {
-        goto error;
+    if (!ReadInt64(&io, &arg.endTime)) {
+        return false;
     }
-    if (!parcel.ReadInt64(ret->endTime)) {
-        goto error;
+    if (!ReadInt32(&io, &arg.maxEvents)) {
+        return false;
     }
-    if (!parcel.ReadInt32(ret->maxEvents)) {
-        goto error;
+    if (!ReadInt64(&io, &arg.fromSeq)) {
+        return false;
     }
-    if (!parcel.ReadInt64(ret->fromSeq)) {
-        goto error;
+    if (!ReadInt64(&io, &arg.toSeq)) {
+        return false;
     }
-    if (!parcel.ReadInt64(ret->toSeq)) {
-        goto error;
-    }
-    return ret;
-error:
-    delete ret;
-    ret = nullptr;
-    return nullptr;
+    return true;
 }
 } // namespace HiviewDFX
 } // namespace OHOS
