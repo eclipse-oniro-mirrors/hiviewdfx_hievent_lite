@@ -15,7 +15,11 @@ static_library("hievent_lite_command") {
   sources = [ "hievent_lite_command.c" ]
   cflags = [ "-Wall" ]
   include_dirs = [
-    "//base/hiviewdfx/utils/lite",
+    "//base/hiviewdfx/hievent_lite/command",
+    "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits",
+    "//base/hiviewdfx/hiview_lite",
+    "//base/hiviewdfx/hilog_lite/interfaces/native/kits/hilog_lite",
     "//commonlibrary/utils_lite/include",
+    "//third_party/bounds_checking_function/include",
   ]
 }

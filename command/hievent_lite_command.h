@@ -32,6 +32,13 @@ void HieventCmdProc(const char *cmd);
  **/
 void SwitchEvent(uint8 flag);
 
+/**
+ * Print events to the console in real time without affecting file output.
+ * @param realtime TRUE to enable realtime event output to the UART,
+ *                 FALSE to disable it.
+ **/
+void SwitchEventRealtime(boolean realtime);
+
 boolean OpenLogOutputModule(uint8 mod);
 
 #ifdef __cplusplus

@@ -238,6 +238,13 @@ void OutputEvent(const uint8 *data)
     event->common.eventId = Change16Endian(event->common.eventId);
     event->common.time = Change32Endian(event->common.time);
 #endif
+    /* If the PRINT bit is set, print the event to the console in real time
+       without affecting the normal cache/file output path. */
+    if (g_hiviewConfig.outputOption >= OUTPUT_OPTION_PRINT) {
+        char tmpBuffer[LOG_FMT_MAX_LEN] = {0};
+        EventContentFmt(tmpBuffer, LOG_FMT_MAX_LEN, (const uint8 *)event);
+        HIVIEW_UartPrint(tmpBuffer);
+    }
     boolean reachMaxThreshold  = FALSE;
     /* If the cache reach the max size, output and do not write cache. */
     if ((c->usedSize + sizeof(HiEventCommon) + event->common.len) > EVENT_CACHE_SIZE) {
@@ -610,4 +617,16 @@ void HiEventOutputFileLockImp(void)
 void HiEventOutputFileUnLockImp(void)
 {
     HIVIEW_MutexUnlock(g_outputEventInfo.mutex);
+}
+
+void SwitchEventRealtime(boolean realtime)
+{
+    if (realtime == TRUE) {
+        /* Set the PRINT bit to print events to the console in real time,
+           without changing the original output mode so that events are still
+           written to the file. */
+        g_hiviewConfig.outputOption |= OUTPUT_OPTION_PRINT;
+    } else {
+        g_hiviewConfig.outputOption &= ~OUTPUT_OPTION_PRINT;
+    }
 }

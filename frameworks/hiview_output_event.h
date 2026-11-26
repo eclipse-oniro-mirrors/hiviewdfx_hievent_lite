@@ -69,6 +69,13 @@ int32 EventContentFmt(char *outStr, int32 outStrLen, const uint8 *pEvent);
 void FlushEvent(boolean syncFlag);
 
 /**
+ * Print events to the console in real time without affecting file output.
+ * @param realtime TRUE to enable realtime event output to the UART,
+ *                 FALSE to disable it.
+ **/
+void SwitchEventRealtime(boolean realtime);
+
+/**
  * Interface for register the Hievent handle.
  * @param func Function Pointer.
  **/
