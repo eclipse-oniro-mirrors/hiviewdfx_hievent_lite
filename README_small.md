@@ -158,7 +158,7 @@ hisysevent.write({
 | IPC | ipc（完整 Binder）、samgr | ipc（ipc_lite）、samgr_lite |
 | 权限 | access_token、storage_service | permission_lite |
 | 工具库 | c_utils、jsoncpp、bounds_checking、hilog | utils_lite、jsoncpp、bounds_checking、hilog_lite |
-| 其他 | safwk | hiview_lite（mini 静态库） |
+| 其余 | safwk | hiview_lite（mini 静态库） |
 
 ## 待办
 

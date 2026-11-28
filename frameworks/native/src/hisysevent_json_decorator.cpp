@@ -37,12 +37,12 @@ constexpr char DECORATE_PREFIX[] = "\033[31m";
 constexpr char DECORATE_SUFFIX[] = "\033[0m";
 constexpr char HISYSEVENT_YAML_DEF_JSON_PATH[] = "/data/system/hiview/unzip_configs/sys_event_def/hisysevent.def";
 constexpr char LEVEL[] = "level";
-constexpr char LEVEL_[] = "level_";
+constexpr char LEVEL_KEY[] = "level_";
 constexpr char TYPE[] = "type";
 constexpr int BASE_INDEX = 0;
 constexpr int DOMAIN_INDEX = 1;
 constexpr int NAME_INDEX = 2;
-const char* INNER_BUILD_KEYS[] = {
+const char* g_innerBuildKeys[] = {
     "__BASE", "domain_", "name_", "type_", "level_", "tag_",
     "time_", "tz_", "pid_", "tid_", "uid_", "traceid_", "log_",
     "id_", "spanid_", "pspanid_", "trace_flag_", "info_", "seq_",
@@ -121,12 +121,12 @@ bool HiSysEventJsonDecorator::CheckEventDecorationNeed(const Json::Value& eventJ
         return true;
     }
     std::string domain;
-    auto eventDomainJson = eventJson[INNER_BUILD_KEYS[DOMAIN_INDEX]];
+    auto eventDomainJson = eventJson[g_innerBuildKeys[DOMAIN_INDEX]];
     if (eventDomainJson.isString()) {
         domain = eventDomainJson.asString();
     }
     std::string name;
-    auto eventNameJson = eventJson[INNER_BUILD_KEYS[NAME_INDEX]];
+    auto eventNameJson = eventJson[g_innerBuildKeys[NAME_INDEX]];
     if (eventNameJson.isString()) {
         name = eventNameJson.asString();
     }
@@ -142,8 +142,8 @@ bool HiSysEventJsonDecorator::CheckEventDecorationNeed(const Json::Value& eventJ
         return true;
     }
     auto baseInfoNeed = false;
-    if (definedName.isMember(INNER_BUILD_KEYS[BASE_INDEX])) {
-        baseInfoNeed = baseJsonInfoHandler(definedName[INNER_BUILD_KEYS[BASE_INDEX]]);
+    if (definedName.isMember(g_innerBuildKeys[BASE_INDEX])) {
+        baseInfoNeed = baseJsonInfoHandler(definedName[g_innerBuildKeys[BASE_INDEX]]);
     }
     auto extensiveInfoNeed = extensiveJsonInfoHandler(eventJson, definedName);
     return baseInfoNeed || extensiveInfoNeed;
@@ -196,17 +196,17 @@ std::string HiSysEventJsonDecorator::DecorateEventJsonStr(const HiSysEventRecord
     auto needDecorate = CheckEventDecorationNeed(eventJson,
         [this] (const Json::Value& definedBase) {
             auto levelValidity = this->CheckLevelValidity(definedBase);
-            decoratedMarks_[LEVEL_] = levelValidity;
+            decoratedMarks_[LEVEL_KEY] = levelValidity;
             return levelValidity != Validity::KV_BOTH_VALID;
         }, [this] (const Json::Value& eventJson, const Json::Value& definedName) {
                 auto attrList = eventJson.getMemberNames();
                 bool ret = false;
                 for (auto it = attrList.cbegin(); it != attrList.cend(); it++) {
                     std::string key = *it;
-                    if (std::find_if(std::begin(INNER_BUILD_KEYS), std::end(INNER_BUILD_KEYS),
+                    if (std::find_if(std::begin(g_innerBuildKeys), std::end(g_innerBuildKeys),
                         [&ret, &eventJson, &key, &definedName] (const char* ele) {
                             return (key.compare(ele) == 0);
-                        }) == std::end(INNER_BUILD_KEYS)) {
+                        }) == std::end(g_innerBuildKeys)) {
                         ret = this->CheckAttrDecorationNeed(eventJson, key, definedName) || ret;
                     }
                 }

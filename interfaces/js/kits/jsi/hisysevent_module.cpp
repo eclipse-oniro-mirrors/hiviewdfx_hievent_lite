@@ -37,6 +37,171 @@ namespace {
 constexpr size_t MAX_PARAM_CNT = 128; // align with native MAX_PARAM_NUMBER
 constexpr int32_t DEFAULT_EVENT_TYPE = 1; // HISYSEVENT_FAULT
 
+void ParseBoolArray(const JSIValue &value, uint32_t arrLen, HiSysEventParam &param,
+    std::vector<void *> &ownedArrays)
+{
+    bool *arr = new (std::nothrow) bool[arrLen];
+    if (arr == nullptr) {
+        HILOG_ERROR(LOG_CORE, "write: alloc bool array failed.");
+        return;
+    }
+    for (uint32_t j = 0; j < arrLen; ++j) {
+        JSIValue elem = JSI::GetPropertyByIndex(value, j);
+        arr[j] = JSI::ValueToBoolean(elem);
+        JSI::ReleaseValue(elem);
+    }
+    param.t = HISYSEVENT_BOOL_ARRAY;
+    param.v.array = arr;
+    param.arraySize = arrLen;
+    ownedArrays.emplace_back(arr);
+}
+
+void ParseNumberArray(const JSIValue &value, uint32_t arrLen, HiSysEventParam &param,
+    std::vector<void *> &ownedArrays)
+{
+    JSIValue first = JSI::GetPropertyByIndex(value, 0);
+    double num = JSI::ValueToNumber(first);
+    JSI::ReleaseValue(first);
+    int64_t *arr = new (std::nothrow) int64_t[arrLen];
+    if (arr == nullptr) {
+        HILOG_ERROR(LOG_CORE, "write: alloc number array failed.");
+        return;
+    }
+    for (uint32_t j = 0; j < arrLen; ++j) {
+        JSIValue elem = JSI::GetPropertyByIndex(value, j);
+        arr[j] = static_cast<int64_t>(JSI::ValueToNumber(elem));
+        JSI::ReleaseValue(elem);
+    }
+    param.t = (num == static_cast<int64_t>(num)) ? HISYSEVENT_INT64_ARRAY : HISYSEVENT_DOUBLE_ARRAY;
+    param.v.array = arr;
+    param.arraySize = arrLen;
+    ownedArrays.emplace_back(arr);
+}
+
+void ParseStringArray(const JSIValue &value, uint32_t arrLen, HiSysEventParam &param,
+    std::vector<char *> &ownedStrings, std::vector<void *> &ownedArrays)
+{
+    char **arr = new (std::nothrow) char *[arrLen];
+    if (arr == nullptr) {
+        HILOG_ERROR(LOG_CORE, "write: alloc string array failed.");
+        return;
+    }
+    bool allocOk = true;
+    for (uint32_t j = 0; j < arrLen; ++j) {
+        JSIValue elem = JSI::GetPropertyByIndex(value, j);
+        arr[j] = JSI::ValueToString(elem);
+        if (arr[j] == nullptr) {
+            allocOk = false;
+        }
+        JSI::ReleaseValue(elem);
+    }
+    if (!allocOk) {
+        HILOG_ERROR(LOG_CORE, "write: string array element is invalid.");
+        for (uint32_t j = 0; j < arrLen; ++j) {
+            JSI::ReleaseString(arr[j]);
+        }
+        delete[] arr;
+        return;
+    }
+    param.t = HISYSEVENT_STRING_ARRAY;
+    param.v.array = arr;
+    param.arraySize = arrLen;
+    ownedArrays.emplace_back(arr);
+    for (uint32_t j = 0; j < arrLen; ++j) {
+        ownedStrings.emplace_back(arr[j]);
+    }
+}
+
+void ParseArrayValue(const JSIValue &value, const char *keyStr, HiSysEventParam &param,
+    std::vector<char *> &ownedStrings, std::vector<void *> &ownedArrays)
+{
+    uint32_t arrLen = JSI::GetArrayLength(value);
+    if (arrLen == 0) {
+        HILOG_WARN(LOG_CORE, "write: param %{public}s is an empty array, discard.", keyStr);
+        return;
+    }
+    JSIValue first = JSI::GetPropertyByIndex(value, 0);
+    if (JSI::ValueIsBoolean(first)) {
+        ParseBoolArray(value, arrLen, param, ownedArrays);
+    } else if (JSI::ValueIsNumber(first)) {
+        ParseNumberArray(value, arrLen, param, ownedArrays);
+    } else if (JSI::ValueIsString(first)) {
+        ParseStringArray(value, arrLen, param, ownedStrings, ownedArrays);
+    } else {
+        HILOG_WARN(LOG_CORE, "write: unsupported array element type for %{public}s.", keyStr);
+    }
+    JSI::ReleaseValue(first);
+}
+
+void ParseScalarValue(const JSIValue &value, const char *keyStr, HiSysEventParam &param,
+    std::vector<char *> &ownedStrings)
+{
+    if (JSI::ValueIsBoolean(value)) {
+        param.t = HISYSEVENT_BOOL;
+        param.v.b = JSI::ValueToBoolean(value);
+        return;
+    }
+    if (JSI::ValueIsNumber(value)) {
+        double num = JSI::ValueToNumber(value);
+        if (num == static_cast<int64_t>(num) && num >= 0) {
+            param.t = HISYSEVENT_UINT64;
+            param.v.ui64 = static_cast<uint64_t>(num);
+        } else if (num == static_cast<int64_t>(num)) {
+            param.t = HISYSEVENT_INT64;
+            param.v.i64 = static_cast<int64_t>(num);
+        } else {
+            param.t = HISYSEVENT_DOUBLE;
+            param.v.d = num;
+        }
+        return;
+    }
+    if (JSI::ValueIsString(value)) {
+        char *str = JSI::ValueToString(value);
+        if (str == nullptr) {
+            HILOG_WARN(LOG_CORE, "write: string param %{public}s is invalid.", keyStr);
+            return;
+        }
+        param.t = HISYSEVENT_STRING;
+        param.v.s = str;
+        ownedStrings.emplace_back(str);
+        return;
+    }
+    HILOG_WARN(LOG_CORE, "write: unsupported param type for %{public}s, discard.", keyStr);
+}
+
+void ParseOneParam(const JSIValue &paramObj, const JSIValue &keys, uint32_t index,
+    std::vector<HiSysEventParam> &params, std::vector<char *> &ownedStrings,
+    std::vector<void *> &ownedArrays)
+{
+    JSIValue key = JSI::GetPropertyByIndex(keys, index);
+    char *keyStr = JSI::ValueToString(key);
+    if (keyStr == nullptr || strlen(keyStr) == 0 || strlen(keyStr) >= MAX_LENGTH_OF_PARAM_NAME) {
+        HILOG_WARN(LOG_CORE, "write: invalid param name, discard.");
+        JSI::ReleaseString(keyStr);
+        JSI::ReleaseValue(key);
+        return;
+    }
+    JSIValue value = JSI::GetProperty(paramObj, key);
+    HiSysEventParam param = {{0}};
+    if (memcpy_s(param.name, sizeof(param.name), keyStr, strlen(keyStr)) != EOK) {
+        HILOG_ERROR(LOG_CORE, "write: copy param name failed.");
+    } else {
+        param.t = HISYSEVENT_INVALID;
+        param.arraySize = 0;
+        if (JSI::ValueIsArray(value)) {
+            ParseArrayValue(value, keyStr, param, ownedStrings, ownedArrays);
+        } else {
+            ParseScalarValue(value, keyStr, param, ownedStrings);
+        }
+        if (param.t != HISYSEVENT_INVALID) {
+            params.emplace_back(param);
+        }
+    }
+    JSI::ReleaseString(keyStr);
+    JSI::ReleaseValue(key);
+    JSI::ReleaseValue(value);
+}
+
 bool ParseParams(const JSIValue &eventInfo, std::vector<HiSysEventParam> &params,
     std::vector<char *> &ownedStrings, std::vector<void *> &ownedArrays)
 {
@@ -52,135 +217,7 @@ bool ParseParams(const JSIValue &eventInfo, std::vector<HiSysEventParam> &params
         keyCnt = MAX_PARAM_CNT;
     }
     for (uint32_t i = 0; i < keyCnt; ++i) {
-        JSIValue key = JSI::GetPropertyByIndex(keys, i);
-        char *keyStr = JSI::ValueToString(key);
-        if (keyStr == nullptr || strlen(keyStr) == 0 ||
-            strlen(keyStr) >= MAX_LENGTH_OF_PARAM_NAME) {
-            HILOG_WARN(LOG_CORE, "write: invalid param name, discard.");
-            JSI::ReleaseString(keyStr);
-            JSI::ReleaseValue(key);
-            continue;
-        }
-        JSIValue value = JSI::GetProperty(paramObj, key);
-        HiSysEventParam param = {{0}};
-        if (memcpy_s(param.name, sizeof(param.name), keyStr, strlen(keyStr)) != EOK) {
-            HILOG_ERROR(LOG_CORE, "write: copy param name failed.");
-            JSI::ReleaseString(keyStr);
-            JSI::ReleaseValue(key);
-            JSI::ReleaseValue(value);
-            continue;
-        }
-        param.name[strlen(keyStr)] = '\0';
-        param.t = HISYSEVENT_INVALID;
-        param.arraySize = 0;
-        if (JSI::ValueIsArray(value)) {
-            uint32_t arrLen = JSI::GetArrayLength(value);
-            if (arrLen == 0) {
-                HILOG_WARN(LOG_CORE, "write: param %{public}s is an empty array, discard.", keyStr);
-            } else {
-                                JSIValue first = JSI::GetPropertyByIndex(value, 0);
-                if (JSI::ValueIsBoolean(first)) {
-                    bool *arr = new (std::nothrow) bool[arrLen];
-                    if (arr == nullptr) {
-                        HILOG_ERROR(LOG_CORE, "write: alloc bool array failed.");
-                    } else {
-                        for (uint32_t j = 0; j < arrLen; ++j) {
-                            JSIValue elem = JSI::GetPropertyByIndex(value, j);
-                            arr[j] = JSI::ValueToBoolean(elem);
-                            JSI::ReleaseValue(elem);
-                        }
-                        param.t = HISYSEVENT_BOOL_ARRAY;
-                        param.v.array = arr;
-                        param.arraySize = arrLen;
-                        ownedArrays.emplace_back(arr);
-                    }
-                } else if (JSI::ValueIsNumber(first)) {
-                    double num = JSI::ValueToNumber(first);
-                    int64_t *arr = new (std::nothrow) int64_t[arrLen];
-                    if (arr == nullptr) {
-                        HILOG_ERROR(LOG_CORE, "write: alloc number array failed.");
-                    } else {
-                        for (uint32_t j = 0; j < arrLen; ++j) {
-                            JSIValue elem = JSI::GetPropertyByIndex(value, j);
-                            arr[j] = static_cast<int64_t>(JSI::ValueToNumber(elem));
-                            JSI::ReleaseValue(elem);
-                        }
-                        param.t = (num == static_cast<int64_t>(num)) ?
-                            HISYSEVENT_INT64_ARRAY : HISYSEVENT_DOUBLE_ARRAY;
-                        param.v.array = arr;
-                        param.arraySize = arrLen;
-                        ownedArrays.emplace_back(arr);
-                    }
-                                    } else if (JSI::ValueIsString(first)) {
-                    char **arr = new (std::nothrow) char *[arrLen];
-                    if (arr == nullptr) {
-                        HILOG_ERROR(LOG_CORE, "write: alloc string array failed.");
-                    } else {
-                        bool allocOk = true;
-                        for (uint32_t j = 0; j < arrLen; ++j) {
-                            JSIValue elem = JSI::GetPropertyByIndex(value, j);
-                            arr[j] = JSI::ValueToString(elem);
-                            if (arr[j] == nullptr) {
-                                allocOk = false;
-                            }
-                            JSI::ReleaseValue(elem);
-                        }
-                        if (!allocOk) {
-                            HILOG_ERROR(LOG_CORE, "write: string array element is invalid.");
-                            for (uint32_t j = 0; j < arrLen; ++j) {
-                                JSI::ReleaseString(arr[j]);
-                            }
-                            delete[] arr;
-                        } else {
-                            param.t = HISYSEVENT_STRING_ARRAY;
-                            param.v.array = arr;
-                            param.arraySize = arrLen;
-                            ownedArrays.emplace_back(arr);
-                            for (uint32_t j = 0; j < arrLen; ++j) {
-                                ownedStrings.emplace_back(arr[j]);
-                            }
-                        }
-                    }
-                } else {
-                    HILOG_WARN(LOG_CORE, "write: unsupported array element type for %{public}s.", keyStr);
-                }
-                JSI::ReleaseValue(first);
-            }
-        } else if (JSI::ValueIsBoolean(value)) {
-            param.t = HISYSEVENT_BOOL;
-            param.v.b = JSI::ValueToBoolean(value);
-                    } else if (JSI::ValueIsNumber(value)) {
-            double num = JSI::ValueToNumber(value);
-            if (num == static_cast<int64_t>(num)) {
-                if (num >= 0) {
-                    param.t = HISYSEVENT_UINT64;
-                    param.v.ui64 = static_cast<uint64_t>(num);
-                } else {
-                    param.t = HISYSEVENT_INT64;
-                    param.v.i64 = static_cast<int64_t>(num);
-                }
-            } else {
-                param.t = HISYSEVENT_DOUBLE;
-                param.v.d = num;
-            }
-        } else if (JSI::ValueIsString(value)) {
-            char *str = JSI::ValueToString(value);
-            if (str == nullptr) {
-                HILOG_WARN(LOG_CORE, "write: string param %{public}s is invalid.", keyStr);
-            } else {
-                param.t = HISYSEVENT_STRING;
-                param.v.s = str;
-                ownedStrings.emplace_back(str);
-            }
-        } else {
-            HILOG_WARN(LOG_CORE, "write: unsupported param type for %{public}s, discard.", keyStr);
-        }
-        if (param.t != HISYSEVENT_INVALID) {
-            params.emplace_back(param);
-        }
-        JSI::ReleaseString(keyStr);
-        JSI::ReleaseValue(key);
-        JSI::ReleaseValue(value);
+        ParseOneParam(paramObj, keys, i, params, ownedStrings, ownedArrays);
     }
     JSI::ReleaseValue(keys);
     JSI::ReleaseValue(paramObj);

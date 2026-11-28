@@ -33,6 +33,45 @@
 
 namespace OHOS {
 namespace HiviewDFX {
+namespace {
+int32_t HandleOnQuery(QuerySysEventCallbackStub &stub, MessageParcel &data)
+{
+    std::vector<std::u16string> sysEvent;
+    if (!AshMemUtils::ReadBulkData(data, sysEvent)) {
+        HILOG_ERROR(LOG_CORE, "parcel read sys event failed.");
+        return ERR_FLATTEN_OBJECT;
+    }
+    std::vector<int64_t> seq;
+    if (!data.ReadInt64Vector(&seq)) {
+        HILOG_ERROR(LOG_CORE, "parcel read seq failed.");
+        return ERR_FLATTEN_OBJECT;
+    }
+    stub.OnQuery(sysEvent, seq);
+    return ERR_OK;
+}
+
+int32_t HandleOnComplete(QuerySysEventCallbackStub &stub, MessageParcel &data)
+{
+    int32_t reason = 0;
+    if (!data.ReadInt32(reason)) {
+        HILOG_ERROR(LOG_CORE, "parcel read reason failed.");
+        return ERR_FLATTEN_OBJECT;
+    }
+    int32_t total = 0;
+    if (!data.ReadInt32(total)) {
+        HILOG_ERROR(LOG_CORE, "parcel read total failed.");
+        return ERR_FLATTEN_OBJECT;
+    }
+    int64_t seq = 0;
+    if (!data.ReadInt64(seq)) {
+        HILOG_ERROR(LOG_CORE, "parcel read seq failed.");
+        return ERR_FLATTEN_OBJECT;
+    }
+    stub.OnComplete(reason, total, seq);
+    return ERR_OK;
+}
+} // namespace
+
 int32_t QuerySysEventCallbackStub::OnRemoteRequest(uint32_t code, MessageParcel& data,
     MessageParcel& reply, MessageOption& option)
 {
@@ -42,46 +81,11 @@ int32_t QuerySysEventCallbackStub::OnRemoteRequest(uint32_t code, MessageParcel&
         HILOG_ERROR(LOG_CORE, "read descriptor failed.");
         return ERR_INVALID_VALUE;
     }
-    bool ret = false;
     switch (code) {
-        case ON_QUERY: {
-            std::vector<std::u16string> sysEvent;
-            ret = AshMemUtils::ReadBulkData(data, sysEvent);
-            if (!ret) {
-                HILOG_ERROR(LOG_CORE, "parcel read sys event failed.");
-                return ERR_FLATTEN_OBJECT;
-            }
-            std::vector<int64_t> seq;
-            ret = data.ReadInt64Vector(&seq);
-            if (!ret) {
-                HILOG_ERROR(LOG_CORE, "parcel read seq failed.");
-                return ERR_FLATTEN_OBJECT;
-            }
-            OnQuery(sysEvent, seq);
-            return ERR_OK;
-        }
-        case ON_COMPLETE: {
-            int32_t reason = 0;
-            ret = data.ReadInt32(reason);
-            if (!ret) {
-                HILOG_ERROR(LOG_CORE, "parcel read reason failed.");
-                return ERR_FLATTEN_OBJECT;
-            }
-            int32_t total = 0;
-            ret = data.ReadInt32(total);
-            if (!ret) {
-                HILOG_ERROR(LOG_CORE, "parcel read total failed.");
-                return ERR_FLATTEN_OBJECT;
-            }
-            int64_t seq = 0;
-            ret = data.ReadInt64(seq);
-            if (!ret) {
-                HILOG_ERROR(LOG_CORE, "parcel read seq failed.");
-                return ERR_FLATTEN_OBJECT;
-            }
-            OnComplete(reason, total, seq);
-            return ERR_OK;
-        }
+        case ON_QUERY:
+            return HandleOnQuery(*this, data);
+        case ON_COMPLETE:
+            return HandleOnComplete(*this, data);
         default:
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
     }
