@@ -13,6 +13,7 @@
 
 if (ohos_kernel_type != "linux") {
   declare_args() {
+    
     hievent_lite_fault_file_size = 1024
     hievent_lite_ue_file_size = 1024
     hievent_lite_stat_file_size = 1024
