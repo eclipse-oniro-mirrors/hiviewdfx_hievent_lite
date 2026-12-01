@@ -1,0 +1,130 @@
+# Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+import("//build/lite/config/test.gni")
+
+# small设备hisysevent测试（standard ohos_moduletest映射lite unittest模板）
+# 裁剪说明：
+#   - module_output_path/is_standard_system/build_public_version -> 去掉
+#     （standard构建参数，lite下未定义）
+#   - hisysevent_static_lib_for_tdd -> 映射libhisysevent（源码一致）
+#   - hisyseventmanager_static_lib_for_tdd -> 映射libhisyseventmanager（源码一致）
+#   - hilog:libhilog -> 映射lite hilog_static（hilog_lite兼容层提供HILOG_*宏）
+#   - c_utils:utils / ipc:ipc_single / samgr:samgr_proxy -> 去掉
+#     （idl/manager的public_deps已传递lite IPC/samgr）
+#   - ret_code.h的standard hisysevent仓include -> 改用本仓idl/include（lite版）
+#   - hitrace依赖 -> 去掉（cpp内hitrace调用已被HIVIEWDFX_HITRACE_ENABLED_FOR_TEST
+#     宏守卫，lite下不定义该宏）
+#   - HiSysEventAdapterNativeTest -> 去掉（依赖未编入small的标准IPC proxy/stub/
+#     ashmem实现，small idl已改用lite serializer机制，待按small实现重写）
+#   - HiSysEventEasyTest -> 去掉（hisysevent_easy部件不存在）
+config("hisysevent_native_test_config") {
+  visibility = [ ":*" ]
+
+  include_dirs = [
+    "include",
+    "../../../adapter/native/idl/include",
+  ]
+}
+
+unittest("HiSysEventNativeTest") {
+  sources = [ "hisysevent_native_test.cpp" ]
+
+  configs = [ ":hisysevent_native_test_config" ]
+
+  deps = [
+    "../../../adapter/native/idl:sys_event_impl_client",
+    "../../../frameworks/native/util:hisysevent_util",
+    "../../../interfaces/native/innerkits/hisysevent:libhisysevent",
+    "../../../interfaces/native/innerkits/hisysevent_manager:libhisyseventmanager",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//third_party/bounds_checking_function:libsec_shared",
+  ]
+}
+
+unittest("HiSysEventCTest") {
+  sources = [ "hisysevent_c_test.cpp" ]
+
+  configs = [ ":hisysevent_native_test_config" ]
+
+  deps = [
+    "../../../interfaces/native/innerkits/hisysevent:libhisysevent",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//third_party/bounds_checking_function:libsec_shared",
+  ]
+}
+
+unittest("HiSysEventManagerCTest") {
+  sources = [ "hisysevent_manager_c_test.cpp" ]
+
+  configs = [ ":hisysevent_native_test_config" ]
+
+  deps = [
+    "../../../frameworks/native/util:hisysevent_util",
+    "../../../interfaces/native/innerkits/hisysevent_manager:libhisyseventmanager",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//third_party/bounds_checking_function:libsec_shared",
+  ]
+}
+
+unittest("HiSysEventDelayTest") {
+  sources = [ "hisysevent_delay_test.cpp" ]
+
+  configs = [ ":hisysevent_native_test_config" ]
+
+  deps = [
+    "../../../frameworks/native/util:hisysevent_util",
+    "../../../interfaces/native/innerkits/hisysevent:libhisysevent",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//third_party/bounds_checking_function:libsec_shared",
+  ]
+}
+
+unittest("HiSysEventWroteResultCheckTest") {
+  sources = [ "hisysevent_wrote_result_check_test.cpp" ]
+
+  configs = [ ":hisysevent_native_test_config" ]
+
+  deps = [
+    "../../../frameworks/native/util:hisysevent_util",
+    "../../../interfaces/native/innerkits/hisysevent:libhisysevent",
+    "../../../interfaces/native/innerkits/hisysevent_manager:libhisyseventmanager",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//third_party/bounds_checking_function:libsec_shared",
+  ]
+}
+
+unittest("HiSysEventEncodedTest") {
+  sources = [ "hisysevent_encoded_test.cpp" ]
+
+  configs = [ ":hisysevent_native_test_config" ]
+
+  deps = [
+    "../../../frameworks/native/util:hisysevent_util",
+    "../../../interfaces/native/innerkits/hisysevent:libhisysevent",
+    "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//third_party/bounds_checking_function:libsec_shared",
+  ]
+}
+
+group("moduletest") {
+  testonly = true
+  deps = [
+    ":HiSysEventCTest",
+    ":HiSysEventDelayTest",
+    ":HiSysEventEncodedTest",
+    ":HiSysEventManagerCTest",
+    ":HiSysEventNativeTest",
+    ":HiSysEventWroteResultCheckTest",
+  ]
+}

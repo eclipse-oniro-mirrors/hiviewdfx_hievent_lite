@@ -1,0 +1,40 @@
+# Copyright (c) 2021-2023 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+import("//build/lite/config/test.gni")
+
+# small设备hievent_lite测试入口（standard ohos_*测试模板映射lite测试模板）
+# 裁剪说明：
+#   - hisysevent_static_lib_for_tdd -> 去掉（small下直接依赖
+#     interfaces/native/innerkits/hisysevent:libhisysevent，源码一致）
+#   - hisyseventmanager_static_lib_for_tdd -> 去掉（small下直接依赖
+#     interfaces/native/innerkits/hisysevent_manager:libhisyseventmanager，源码一致）
+#   - unittest/common/napi、unittest/common/permission（ohos_js_unittest） ->
+#     去掉（standard JS测试框架专属，small侧JS接口默认关闭）
+#   - frameworks/native:unittest、unittest/rust:rust_hisysevent_test ->
+#     去掉（目标不存在）
+# mini（liteos_m）构建经bundle.json test段加载本文件：测试依赖链
+# （idl->lite IPC rpc_manager->dsoftbus）在mini部件集下无法解析，且mini为
+# C语言riscv32裸机（C++ gtest不适用），非linux内核裁剪moduletest deps
+group("moduletest") {
+  testonly = true
+  if (ohos_kernel_type == "linux") {
+    deps = [ "moduletest/common:moduletest" ]
+  } else {
+    deps = []
+  }
+}
+
+group("unittest") {
+  testonly = true
+  deps = []
+}
