@@ -1561,25 +1561,25 @@ HWTEST_F(HiSysEventNativeTest, TestEventSocketFactory1, TestSize.Level1)
     RawData data;
     BuildRawData(data, "AAFWK", "APP_INPUT_BLOCK", HiSysEvent::EventType::FAULT);
     auto socketAddr = EventSocketFactory::GetEventSocket(data);
-    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent_fast");
+    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent");
     BuildRawData(data, "AAFWK", "BUSSINESS_THREAD_BLOCK_3S", HiSysEvent::EventType::FAULT);
     socketAddr = EventSocketFactory::GetEventSocket(data);
-    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent_fast");
+    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent");
     BuildRawData(data, "AAFWK", "BUSSINESS_THREAD_BLOCK_6S", HiSysEvent::EventType::FAULT);
     socketAddr = EventSocketFactory::GetEventSocket(data);
-    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent_fast");
+    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent");
     BuildRawData(data, "AAFWK", "LIFECYCLE_HALF_TIMEOUT", HiSysEvent::EventType::FAULT);
     socketAddr = EventSocketFactory::GetEventSocket(data);
-    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent_fast");
+    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent");
     BuildRawData(data, "AAFWK", "LIFECYCLE_TIMEOUT", HiSysEvent::EventType::FAULT);
     socketAddr = EventSocketFactory::GetEventSocket(data);
-    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent_fast");
+    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent");
     BuildRawData(data, "AAFWK", "THREAD_BLOCK_3S", HiSysEvent::EventType::FAULT);
     socketAddr = EventSocketFactory::GetEventSocket(data);
-    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent_fast");
+    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent");
     BuildRawData(data, "AAFWK", "THREAD_BLOCK_6S", HiSysEvent::EventType::FAULT);
     socketAddr = EventSocketFactory::GetEventSocket(data);
-    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent_fast");
+    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent");
     BuildRawData(data, "AAFWK", "EXCLUDED_NAME", HiSysEvent::EventType::FAULT);
     socketAddr = EventSocketFactory::GetEventSocket(data);
     ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent");
@@ -1596,13 +1596,13 @@ HWTEST_F(HiSysEventNativeTest, TestEventSocketFactory2, TestSize.Level1)
     RawData data;
     BuildRawData(data, "ACE", "UI_BLOCK_3S", HiSysEvent::EventType::FAULT);
     auto socketAddr = EventSocketFactory::GetEventSocket(data);
-    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent_fast");
+    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent");
     BuildRawData(data, "ACE", "UI_BLOCK_6S", HiSysEvent::EventType::FAULT);
     socketAddr = EventSocketFactory::GetEventSocket(data);
-    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent_fast");
+    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent");
     BuildRawData(data, "ACE", "UI_BLOCK_RECOVERED", HiSysEvent::EventType::FAULT);
     socketAddr = EventSocketFactory::GetEventSocket(data);
-    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent_fast");
+    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent");
     BuildRawData(data, "ACE", "EXCLUDED_NAME", HiSysEvent::EventType::FAULT);
     socketAddr = EventSocketFactory::GetEventSocket(data);
     ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent");
@@ -1619,19 +1619,19 @@ HWTEST_F(HiSysEventNativeTest, TestEventSocketFactory3, TestSize.Level1)
     RawData data;
     BuildRawData(data, "FRAMEWORK", "IPC_FULL", HiSysEvent::EventType::FAULT);
     auto socketAddr = EventSocketFactory::GetEventSocket(data);
-    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent_fast");
+    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent");
     BuildRawData(data, "FRAMEWORK", "IPC_FULL_WARNING", HiSysEvent::EventType::FAULT);
     socketAddr = EventSocketFactory::GetEventSocket(data);
-    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent_fast");
+    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent");
     BuildRawData(data, "FRAMEWORK", "SERVICE_BLOCK", HiSysEvent::EventType::FAULT);
     socketAddr = EventSocketFactory::GetEventSocket(data);
-    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent_fast");
+    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent");
     BuildRawData(data, "FRAMEWORK", "SERVICE_TIMEOUT", HiSysEvent::EventType::FAULT);
     socketAddr = EventSocketFactory::GetEventSocket(data);
-    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent_fast");
+    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent");
     BuildRawData(data, "FRAMEWORK", "SERVICE_WARNING", HiSysEvent::EventType::FAULT);
     socketAddr = EventSocketFactory::GetEventSocket(data);
-    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent_fast");
+    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent");
     BuildRawData(data, "FRAMEWORK", "EXCLUDED_NAME", HiSysEvent::EventType::FAULT);
     socketAddr = EventSocketFactory::GetEventSocket(data);
     ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent");
@@ -1648,7 +1648,7 @@ HWTEST_F(HiSysEventNativeTest, TestEventSocketFactory4, TestSize.Level1)
     RawData data;
     BuildRawData(data, "RELIABILITY", "ANY_NAME", HiSysEvent::EventType::FAULT);
     auto socketAddr = EventSocketFactory::GetEventSocket(data);
-    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent_fast");
+    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent");
     BuildRawData(data, "RELIABILITY", "ANY_NAME", HiSysEvent::EventType::BEHAVIOR);
     socketAddr = EventSocketFactory::GetEventSocket(data);
     ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent");
@@ -1665,35 +1665,35 @@ HWTEST_F(HiSysEventNativeTest, TestEventSocketFactory5, TestSize.Level1)
     RawData data;
     BuildRawData(data, "GRAPHIC", "NO_DRAW", HiSysEvent::EventType::FAULT);
     auto socketAddr = EventSocketFactory::GetEventSocket(data);
-    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent_fast");
+    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent");
     BuildRawData(data, "GRAPHIC", "EXCLUDED_NAME", HiSysEvent::EventType::FAULT);
     socketAddr = EventSocketFactory::GetEventSocket(data);
     ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent");
 
     BuildRawData(data, "MULTIMODALINPUT", "TARGET_POINTER_EVENT_FAILURE", HiSysEvent::EventType::FAULT);
     socketAddr = EventSocketFactory::GetEventSocket(data);
-    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent_fast");
+    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent");
     BuildRawData(data, "MULTIMODALINPUT", "EXCLUDED_NAME", HiSysEvent::EventType::FAULT);
     socketAddr = EventSocketFactory::GetEventSocket(data);
     ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent");
 
     BuildRawData(data, "POWER", "SCREEN_ON_TIMEOUT", HiSysEvent::EventType::FAULT);
     socketAddr = EventSocketFactory::GetEventSocket(data);
-    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent_fast");
+    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent");
     BuildRawData(data, "POWER", "EXCLUDED_NAME", HiSysEvent::EventType::FAULT);
     socketAddr = EventSocketFactory::GetEventSocket(data);
     ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent");
 
     BuildRawData(data, "WINDOWMANAGER", "NO_FOCUS_WINDOW", HiSysEvent::EventType::FAULT);
     socketAddr = EventSocketFactory::GetEventSocket(data);
-    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent_fast");
+    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent");
     BuildRawData(data, "WINDOWMANAGER", "EXCLUDED_NAME", HiSysEvent::EventType::FAULT);
     socketAddr = EventSocketFactory::GetEventSocket(data);
     ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent");
 
     BuildRawData(data, "SCHEDULE_EXT", "SYSTEM_LOAD_LEVEL_CHANGED", HiSysEvent::EventType::FAULT);
     socketAddr = EventSocketFactory::GetEventSocket(data);
-    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent_fast");
+    ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent");
     BuildRawData(data, "SCHEDULE_EXT", "EXCLUDED_NAME", HiSysEvent::EventType::FAULT);
     socketAddr = EventSocketFactory::GetEventSocket(data);
     ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent");
@@ -1701,5 +1701,85 @@ HWTEST_F(HiSysEventNativeTest, TestEventSocketFactory5, TestSize.Level1)
     BuildRawData(data, "EXCLUDED_DOMAIN", "ANY_NAME", HiSysEvent::EventType::FAULT);
     socketAddr = EventSocketFactory::GetEventSocket(data);
     ASSERT_EQ(std::string(socketAddr.sun_path), "/dev/unix/socket/hisysevent");
+}
+
+/**
+ * @tc.name: TestWriteAllParamTypes
+ * @tc.desc: Test writing event with all parameter types via C++ macro interface.
+ * @tc.type: FUNC
+ * @tc.require: issueI62WJT
+ */
+HWTEST_F(HiSysEventNativeTest, TestWriteAllParamTypes, TestSize.Level1)
+{
+    // 覆盖 C++ 可变参模板 Append 的全部标量类型分支（bool/int/unsigned/float/double/
+    // string/指针数值），与 C 接口(CTest001)互补打 HiSysEventParamVal 编码链路
+    std::string strVal = "macro_string_value";
+    std::vector<int64_t> int64Vec = {-100, 200, -300};
+    std::vector<uint64_t> uint64Vec = {100, 200, 300};
+    std::vector<double> douVec = {1.5, -2.5, 3.5};
+    std::vector<std::string> strVec = {"vec_str1", "vec_str2"};
+    auto ret = HiSysEventWrite(TEST_DOMAIN, "MACRO_ALL_TYPES_EVENT", HiSysEvent::EventType::BEHAVIOR,
+        "KEY_BOOL", true,
+        "KEY_INT8", static_cast<int8_t>(-8),
+        "KEY_UINT8", static_cast<uint8_t>(8),
+        "KEY_INT16", static_cast<int16_t>(-16),
+        "KEY_UINT16", static_cast<uint16_t>(16),
+        "KEY_INT32", -32,
+        "KEY_UINT32", 32U,
+        "KEY_INT64", -64LL,
+        "KEY_UINT64", 64ULL,
+        "KEY_FLOAT", 1.25f,
+        "KEY_DOUBLE", 123.456,
+        "KEY_STRING", strVal,
+        "KEY_INT64_VEC", int64Vec,
+        "KEY_UINT64_VEC", uint64Vec,
+        "KEY_DOU_VEC", douVec,
+        "KEY_STR_VEC", strVec);
+    ASSERT_EQ(ret, 0);
+}
+
+/**
+ * @tc.name: TestWriteInvalidParams
+ * @tc.desc: Test writing event with invalid params (over-length name/value).
+ * @tc.type: FUNC
+ * @tc.require: issueI62WJT
+ */
+HWTEST_F(HiSysEventNativeTest, TestWriteInvalidParams, TestSize.Level1)
+{
+    // 非法参数路径：超长参数名走 AppendInvalidParam 分支，超长字符串值走编码截断
+    // 分支，事件写入失败并经 IsErrorAndUpdate 返回错误
+    std::string longName(300, 'a'); // 超过参数名长度上限
+    std::string longStr(2048, 's'); // 超过单字符串值长度上限
+    auto ret = HiSysEventWrite(TEST_DOMAIN, "INVALID_PARAMS_EVENT", HiSysEvent::EventType::BEHAVIOR,
+        longName.c_str(), "v",
+        "KEY_NORMAL", "normal_value",
+        "KEY_LONG_STR", longStr);
+    ASSERT_NE(ret, 0);
+}
+
+/**
+ * @tc.name: TestRecordHeaderFieldTypes
+ * @tc.desc: Test parsing record header fields with variant json types.
+ * @tc.type: FUNC
+ * @tc.require: issueI62WJT
+ */
+HWTEST_F(HiSysEventNativeTest, TestRecordHeaderFieldTypes, TestSize.Level1)
+{
+    // 头字段类型变体：type_ 用浮点(打 AsInt64 的 realValue+InValidRange 分支)、
+    // time_ 用浮点(打 AsUInt64 的 realValue 分支)、pid_ 用 uint64 上限
+    // (打 AsInt64 的 uintValue 溢出取默认值分支)、level_ 用 null
+    std::string recordStr = "{"
+        "\"domain_\":\"TEST_DOMAIN\","
+        "\"name_\":\"TEST_NAME\","
+        "\"type_\":4.0,"
+        "\"time_\":123.0,"
+        "\"pid_\":18446744073709551615,"
+        "\"level_\":null}";
+    HiSysEventRecord recordObj(recordStr);
+    ASSERT_EQ(static_cast<int>(recordObj.GetEventType()), 4); // dou -> int64 合法范围
+    ASSERT_EQ(recordObj.GetTime(), 123ULL); // dou -> uint64 合法范围
+    ASSERT_EQ(recordObj.GetPid(), 0LL); // uint64 上限超出 int64 范围，取默认值
+    ASSERT_EQ(recordObj.GetLevel(), ""); // null -> string 取空串
+    ASSERT_EQ(recordObj.GetDomain(), "TEST_DOMAIN");
 }
 

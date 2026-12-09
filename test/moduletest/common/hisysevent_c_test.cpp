@@ -16,6 +16,7 @@
 
 #include <climits>
 #include <securec.h>
+#include <unistd.h>
 #include "def.h"
 #include "hisysevent_c.h"
 
@@ -679,7 +680,15 @@ HWTEST_F(HiSysEventCTest, HiSysEventCTest013, TestSize.Level3)
     // 前序用例已写同domain/name事件耗尽窗口配额，先等待窗口老化清零
     constexpr unsigned int WRITE_CTRL_PERIOD_SECONDS = 6;
     sleep(WRITE_CTRL_PERIOD_SECONDS);
+    // small侧hiview接收socket为DGRAM, 连续突发写入会打满接收队列返回ERR_SEND_FAIL(-5),
+    // 需分批写入(每10条间隔200ms)才能全部写入成功; 总时长约2秒仍在流控窗口内,
+    // 保证第101条触发ERR_WRITE_IN_HIGH_FREQ(-6)
+    constexpr int WRITE_BATCH_SIZE = 10;
+    constexpr unsigned int WRITE_BATCH_INTERVAL_US = 200000;
     for (int i = 0; i <= 100; i++) { // the frequency is limited to 100 events every 5 seconds
+        if (i > 0 && (i % WRITE_BATCH_SIZE) == 0) {
+            usleep(WRITE_BATCH_INTERVAL_US);
+        }
         int res = OH_HiSysEvent_Write(TEST_DOMAIN, TEST_NAME, HISYSEVENT_BEHAVIOR, {}, 0);
         if (i == 100) {
             ASSERT_EQ(res, ERR_WRITE_IN_HIGH_FREQ);

@@ -1064,7 +1064,7 @@ HWTEST_F(HiSysEventManagerCTest, HiSysEventMgrCRecordTest003, TestSize.Level3)
  */
 HWTEST_F(HiSysEventManagerCTest, HiSysEventMgrCRecordTest004, TestSize.Level3)
 {
-    struct HiSysEventRecord record;
+    struct HiSysEventRecord record = {}; // 零初始化：jsonStr 为 nullptr，走 ERR_NULL 健壮性路径（未初始化会带垃圾指针导致段错误）
     char*** testp = nullptr;
     size_t len = 0;
     OH_HiSysEvent_GetParamNames(&record, testp, &len);
@@ -1121,6 +1121,81 @@ HWTEST_F(HiSysEventManagerCTest, HiSysEventMgrCRecordTest004, TestSize.Level3)
     ASSERT_EQ(ret, ERR_NULL);
     ret = OH_HiSysEvent_GetParamStringValues(&record, nullptr, dest3ppp, &dataLen);
     ASSERT_EQ(ret, ERR_NULL);
+}
+
+/**
+ * @tc.name: HiSysEventMgrCRecordTest005
+ * @tc.desc: Testing to get param values with bool/null and cross types.
+ * @tc.type: FUNC
+ * @tc.require: issueI62WJT
+ */
+HWTEST_F(HiSysEventManagerCTest, HiSysEventMgrCRecordTest005, TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. build record with bool/null/dou params.
+     * @tc.steps: step2. check cross type conversion and filter branches.
+     */
+    HILOG_INFO(LOG_CORE, "HiSysEventMgrCRecordTest005 start");
+    // bool 与 null 可通过所有数值/字符串类型过滤，数值与浮点互不兼容
+    const std::map<std::string, std::string> recordData = {
+        {"\"domain_\"", "\"TEST_DOMAIN\""},
+        {"\"name_\"", "\"TEST_NAME\""},
+        {"\"type_\"", "4"},
+        {"\"PARAM_BOOL\"", "true"},
+        {"\"PARAM_NULL\"", "null"},
+        {"\"PARAM_INT\"", "-123"},
+        {"\"PARAM_DOU\"", "123.456"},
+        {"\"PARAM_INTS\"", "[-1,-2,3]"},
+        {"\"PARAM_DOUS\"", "[1.1,-2.2,3.3]"}
+    };
+    HiSysEventRecord record;
+    auto res = StringUtil::CreateCString(&record.jsonStr, BuildRecordString(recordData));
+    if (res != 0) {
+        HILOG_WARN(LOG_CORE, "failed to create record string");
+        ASSERT_TRUE(false);
+    }
+
+    // bool 类型读取：板载 jsoncpp 语义（实测）——bool 可通过全部数值/字符串过滤
+    RecordParamIntValueTest(record, "PARAM_BOOL", 1);
+    RecordParamUintValueTest(record, "PARAM_BOOL", 1);
+    RecordParamDouValueTest(record, "PARAM_BOOL", 1.0);
+    char* strFromBool = nullptr;
+    res = OH_HiSysEvent_GetParamStringValue(&record, "PARAM_BOOL", &strFromBool);
+    ASSERT_EQ(res, 0);
+    ASSERT_TRUE(strFromBool != nullptr);
+    StringUtil::DeletePointer<char>(&strFromBool);
+
+    // null 类型读取：各类型的 IsNull 分支（jsoncpp null 取默认值 0/"")
+    int64_t intVal = -1;
+    res = OH_HiSysEvent_GetParamInt64Value(&record, "PARAM_NULL", &intVal);
+    ASSERT_EQ(res, 0);
+    ASSERT_EQ(intVal, 0);
+    uint64_t uintVal = 1;
+    res = OH_HiSysEvent_GetParamUint64Value(&record, "PARAM_NULL", &uintVal);
+    ASSERT_EQ(res, 0);
+    ASSERT_EQ(uintVal, 0);
+    double douVal = -1.0;
+    res = OH_HiSysEvent_GetParamDoubleValue(&record, "PARAM_NULL", &douVal);
+    ASSERT_EQ(res, 0);
+    ASSERT_EQ(douVal, 0.0);
+
+    // 交叉类型（板载 jsoncpp 语义实测）：
+    // 读 int64 严格——dou 值/dou 数组走 ERR；读 double 宽松——int 值自动转换成功
+    int expRes = -3;
+    RecordParamIntValueInvalidTest(record, "PARAM_DOU", expRes);
+    RecordParamIntValuesInvalidTest(record, "PARAM_DOUS", expRes);
+    RecordParamDouValueTest(record, "PARAM_INT", -123.0);
+
+    // 数值转字符串：dou -> string（jsoncpp 以 %.17g 格式化，如 "123.45599999999999"，
+    // 不断言精确串，校验前缀即可）
+    char* strFromDou = nullptr;
+    res = OH_HiSysEvent_GetParamStringValue(&record, "PARAM_DOU", &strFromDou);
+    ASSERT_EQ(res, 0);
+    ASSERT_TRUE(strFromDou != nullptr && strncmp(strFromDou, "123.4", 5) == 0);
+    StringUtil::DeletePointer<char>(&strFromDou);
+
+    StringUtil::DeletePointer<char>(&record.jsonStr);
+    HILOG_INFO(LOG_CORE, "HiSysEventMgrCRecordTest005 end");
 }
 
 /**
@@ -1208,7 +1283,7 @@ HWTEST_F(HiSysEventManagerCTest, HiSysEventMgrCWatchTest002, TestSize.Level0)
 
 /**
  * @tc.name: HiSysEventMgrCWatchTest003
- * @tc.desc: Testing to watch events with too many watchers.
+ * @tc.desc: Testing to watch events repeatedly in the same process (small upsert semantics).
  * @tc.type: FUNC
  * @tc.require: issueI7O8IM
  */
@@ -1217,26 +1292,22 @@ HWTEST_F(HiSysEventManagerCTest, HiSysEventMgrCWatchTest003, TestSize.Level0)
     /**
      * @tc.steps: step1. create HiSysEventWatcher object.
      * @tc.steps: step2. create HiSysEventWatchRule objects.
-     * @tc.steps: step3. watch event.
+     * @tc.steps: step3. watch event repeatedly.
      */
     HILOG_INFO(LOG_CORE, "HiSysEventMgrCWatchTest003 start");
-    const size_t maxNum = 30;
-    HiSysEventWatcher watchers[maxNum + 1];
-    for (size_t i = 0; i <= maxNum; i++) {
-        HiSysEventWatcher watcher;
-        InitWatcher(watcher);
-        watchers[i] = watcher;
-    }
+    // small适配：服务端SaveListener以SvcIdentity（token=调用方pid，用于区分多进程
+    // 订阅者）为键做upsert——同进程内重复AddWatcher折叠为单订阅（规则更新）而非
+    // 计数增长，standard的"30 watcher上限"语义不适用。本用例验证折叠语义的最小
+    // 形态：重复Add均成功，Remove一次即清除订阅。
+    HiSysEventWatcher watcher;
+    InitWatcher(watcher);
     HiSysEventWatchRule rule = {"HIVIEWDFX", "PLUGIN_LOAD", "", 1, 0};
     HiSysEventWatchRule rules[] = {rule};
-    for (size_t i = 0; i < maxNum; i++) {
-        (void)OH_HiSysEvent_Add_Watcher(&watchers[i], rules, sizeof(rules) / sizeof(HiSysEventWatchRule));
-    }
-    auto ret = OH_HiSysEvent_Add_Watcher(&watchers[maxNum], rules, sizeof(rules) / sizeof(HiSysEventWatchRule));
-    ASSERT_EQ(ret, ERR_TOO_MANY_WATCHERS);
-
-    for (size_t i = 0; i <= maxNum; i++) {
-        (void)OH_HiSysEvent_Remove_Watcher(&watchers[i]);
-    }
+    auto ret = OH_HiSysEvent_Add_Watcher(&watcher, rules, sizeof(rules) / sizeof(HiSysEventWatchRule));
+    ASSERT_EQ(ret, IPC_CALL_SUCCEED);
+    ret = OH_HiSysEvent_Add_Watcher(&watcher, rules, sizeof(rules) / sizeof(HiSysEventWatchRule));
+    ASSERT_EQ(ret, IPC_CALL_SUCCEED); // 同进程重复订阅：upsert 折叠，均返回成功
+    ret = OH_HiSysEvent_Remove_Watcher(&watcher);
+    ASSERT_EQ(ret, IPC_CALL_SUCCEED);
     HILOG_INFO(LOG_CORE, "HiSysEventMgrCWatchTest003 end");
 }

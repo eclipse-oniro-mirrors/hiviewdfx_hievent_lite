@@ -37,6 +37,10 @@ using namespace OHOS::HiviewDFX;
 
 namespace {
 constexpr int WROTE_TOTAL_CNT = 30;
+// small侧hiview接收socket为DGRAM, 客户端突发写入会打满接收队列导致EAGAIN(ERR_SEND_FAIL);
+// 另外WriteController流控为同key(事件名+调用点)5秒100条, 200ms/条使单用例时长(约6s)
+// 跨过流控窗口, 相邻用例共享key也不会累计超限
+constexpr unsigned int WRITE_INTERVAL_US = 200000;
 
 void WriteStringWithLength(const std::string testCaseName, const std::string testCaseDescription, int cnt)
 {
@@ -48,6 +52,7 @@ void WriteStringWithLength(const std::string testCaseName, const std::string tes
         ret = HiSysEventWrite(HiSysEvent::Domain::AAFWK, "LIFECYCLE_TIMEOUT", HiSysEvent::EventType::FAULT, "key",
             param);
         wroteRet.emplace_back(ret);
+        usleep(WRITE_INTERVAL_US);
     }
     ASSERT_EQ(wroteRet.size(), WROTE_TOTAL_CNT);
     ASSERT_EQ(std::count(wroteRet.begin(), wroteRet.end(), SUCCESS), WROTE_TOTAL_CNT);
@@ -62,6 +67,7 @@ void WriteSingleValue(const std::string testCaseName, const std::string testCase
         ret = HiSysEventWrite(HiSysEvent::Domain::AAFWK, "LIFECYCLE_TIMEOUT", HiSysEvent::EventType::FAULT, "key",
             val);
         wroteRet.emplace_back(ret);
+        usleep(WRITE_INTERVAL_US);
     }
     ASSERT_EQ(wroteRet.size(), WROTE_TOTAL_CNT);
     ASSERT_EQ(std::count(wroteRet.begin(), wroteRet.end(), SUCCESS), WROTE_TOTAL_CNT);
@@ -97,6 +103,7 @@ HWTEST_F(HiSysEventDelayTest, HiSysEventDelayTest001, TestSize.Level1)
     for (int i = 0; i < WROTE_TOTAL_CNT; ++i) {
         ret = HiSysEventWrite(HiSysEvent::Domain::AAFWK, "LIFECYCLE_TIMEOUT", HiSysEvent::EventType::FAULT);
         wroteRet.emplace_back(ret);
+        usleep(WRITE_INTERVAL_US);
     }
     ASSERT_EQ(wroteRet.size(), WROTE_TOTAL_CNT);
     ASSERT_EQ(std::count(wroteRet.begin(), wroteRet.end(), SUCCESS), WROTE_TOTAL_CNT);

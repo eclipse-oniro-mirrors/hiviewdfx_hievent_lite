@@ -201,7 +201,10 @@ HWTEST_F(HiSysEventWroteResultCheckTest, HiSysEventWroteResultCheckTest004, Test
     auto watcher = std::make_shared<Watcher>([val] (std::shared_ptr<HiSysEventRecord> sysEvent) {
         ASSERT_NE(sysEvent, nullptr);
         std::string eventJsonStr = sysEvent->AsJson();
-        ASSERT_TRUE(IsContains(eventJsonStr, "\"" + std::string(PARAM_KEY) + "\":30949.4,"));
+        // small侧推送时序: SysEventDispatcher 在 EventValidator/SysEventStore 之前,
+        // JSON 生成时 level_/seq_ 均未设置, AsJsonStr 尾逗号被去掉(值后直接 '}'),
+        // 断言不带尾逗号以同时兼容 standard(后有 ",\"level_\"") 与 small(后有 '}') 格式
+        ASSERT_TRUE(IsContains(eventJsonStr, "\"" + std::string(PARAM_KEY) + "\":30949.4"));
     });
     WriteAndWatchEvent(watcher, val);
 }
@@ -314,7 +317,7 @@ HWTEST_F(HiSysEventWroteResultCheckTest, HiSysEventWroteResultCheckTest009, Test
     auto watcher = std::make_shared<Watcher>([&val] (std::shared_ptr<HiSysEventRecord> sysEvent) {
         ASSERT_NE(sysEvent, nullptr);
         std::string eventJsonStr = sysEvent->AsJson();
-        ASSERT_TRUE(IsContains(eventJsonStr, "\"" + std::string(PARAM_KEY) + "\":[1.5,2.5,100.374],"));
+        ASSERT_TRUE(IsContains(eventJsonStr, "\"" + std::string(PARAM_KEY) + "\":[1.5,2.5,100.374]"));
     });
     WriteAndWatchEvent(watcher, val);
 }
@@ -356,7 +359,7 @@ HWTEST_F(HiSysEventWroteResultCheckTest, HiSysEventWroteResultCheckTest011, Test
     auto watcher = std::make_shared<Watcher>([val] (std::shared_ptr<HiSysEventRecord> sysEvent) {
         ASSERT_NE(sysEvent, nullptr);
         std::string eventJsonStr = sysEvent->AsJson();
-        ASSERT_TRUE(IsContains(eventJsonStr, "\"" + std::string(PARAM_KEY) + "\":230.47,"));
+        ASSERT_TRUE(IsContains(eventJsonStr, "\"" + std::string(PARAM_KEY) + "\":230.47"));
     });
     WriteAndWatchEvent(watcher, val);
 }
@@ -379,7 +382,7 @@ HWTEST_F(HiSysEventWroteResultCheckTest, HiSysEventWroteResultCheckTest012, Test
     auto watcher = std::make_shared<Watcher>([&val] (std::shared_ptr<HiSysEventRecord> sysEvent) {
         ASSERT_NE(sysEvent, nullptr);
         std::string eventJsonStr = sysEvent->AsJson();
-        ASSERT_TRUE(IsContains(eventJsonStr, "\"" + std::string(PARAM_KEY) + "\":[1.1,2.2,3.5,4],"));
+        ASSERT_TRUE(IsContains(eventJsonStr, "\"" + std::string(PARAM_KEY) + "\":[1.1,2.2,3.5,4]"));
     });
     WriteAndWatchEvent(watcher, val);
 }
@@ -419,7 +422,7 @@ HWTEST_F(HiSysEventWroteResultCheckTest, HiSysEventWroteResultCheckTest014, Test
     auto watcher = std::make_shared<Watcher>([val] (std::shared_ptr<HiSysEventRecord> sysEvent) {
         ASSERT_NE(sysEvent, nullptr);
         std::string eventJsonStr = sysEvent->AsJson();
-        ASSERT_TRUE(IsContains(eventJsonStr, "\"" + std::string(PARAM_KEY) + "\":-3.5,"));
+        ASSERT_TRUE(IsContains(eventJsonStr, "\"" + std::string(PARAM_KEY) + "\":-3.5"));
     });
     WriteAndWatchEvent(watcher, val);
 }
@@ -437,7 +440,7 @@ HWTEST_F(HiSysEventWroteResultCheckTest, HiSysEventWroteResultCheckTest015, Test
     auto watcher = std::make_shared<Watcher>([val] (std::shared_ptr<HiSysEventRecord> sysEvent) {
         ASSERT_NE(sysEvent, nullptr);
         std::string eventJsonStr = sysEvent->AsJson();
-        ASSERT_TRUE(IsContains(eventJsonStr, "\"" + std::string(PARAM_KEY) + "\":[],"));
+        ASSERT_TRUE(IsContains(eventJsonStr, "\"" + std::string(PARAM_KEY) + "\":[]"));
     });
     WriteAndWatchEvent(watcher, val);
 }
