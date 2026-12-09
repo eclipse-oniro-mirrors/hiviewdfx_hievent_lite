@@ -302,7 +302,13 @@ bool HiSysEventTool::DoAction()
         }
         if (!clientCmdArg_.domain.empty() || !clientCmdArg_.eventName.empty() ||
             clientCmdArg_.eventType != INVALID_EVENT_TYPE) {
-            QueryRule rule(clientCmdArg_.domain, { clientCmdArg_.eventName },
+            /* 事件名为空时不写入eventList（传空列表=域内全查）；若传{""}会被
+               small文件库当作字面名过滤，导致 -o <domain>（不带 -n）查不到任何事件 */
+            std::vector<std::string> eventList;
+            if (!clientCmdArg_.eventName.empty()) {
+                eventList.push_back(clientCmdArg_.eventName);
+            }
+            QueryRule rule(clientCmdArg_.domain, eventList,
                 clientCmdArg_.ruleType, clientCmdArg_.eventType);
             queryRules.push_back(rule);
         }
