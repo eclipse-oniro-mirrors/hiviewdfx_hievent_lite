@@ -72,6 +72,8 @@ static HiviewFile g_statEventFile = {
 typedef struct EventFlushInfo EventFlushInfo;
 struct EventFlushInfo {
     HiviewMutexId_t mutex;
+    // Protect event cache opt, indepentent from the flush mutex to avoid deadlock.
+    HiviewMutexId_t cacheMutex;
 };
 static EventFlushInfo g_eventFlushInfo;
 static HieventProc g_hieventOutputProc = NULL;
@@ -101,6 +103,7 @@ static void GetEventCache(uint8 type, HiviewCache **c, HiviewFile **f);
 void InitCoreEventOutput(void)
 {
     g_eventFlushInfo.mutex = HIVIEW_MutexInit();
+    g_eventFlushInfo.cacheMutex = HIVIEW_MutexInit();
     g_outputEventInfo.mutex = HIVIEW_MutexInit();
     HiviewRegisterMsgHandle(HIVIEW_MSG_OUTPUT_EVENT_BIN_FILE, OutputEvent2Flash);
     HiviewRegisterMsgHandle(HIVIEW_MSG_OUTPUT_EVENT_FLOW, OutputEventRealtime);
@@ -239,6 +242,8 @@ void OutputEvent(const uint8 *data)
     event->common.time = Change32Endian(event->common.time);
 #endif
     boolean reachMaxThreshold  = FALSE;
+    // Keep the header and payload write atomic against Output2Flash snapshot read.
+    HIVIEW_MutexLock(g_eventFlushInfo.cacheMutex);
     /* If the cache reach the max size, output and do not write cache. */
     if ((c->usedSize + sizeof(HiEventCommon) + event->common.len) > EVENT_CACHE_SIZE) {
         HIVIEW_UartPrint("HiEvent have no sufficient space to write event info to cache!\n");
@@ -246,6 +251,7 @@ void OutputEvent(const uint8 *data)
     } else if (WriteToCache(c, (uint8 *)&(event->common), sizeof(HiEventCommon)) == sizeof(HiEventCommon)) {
         WriteToCache(c, event->payload, event->common.len);
     }
+    HIVIEW_MutexUnlock(g_eventFlushInfo.cacheMutex);
 
     int8 opt = GETOPTION(g_hiviewConfig.outputOption);
     if (c->usedSize >= HIVIEW_HIEVENT_FILE_BUF_SIZE || opt == OUTPUT_OPTION_DEBUG) {
@@ -266,6 +272,7 @@ void OutputEvent(const uint8 *data)
 
     /* The cache reach the max size, output and then write cache. */
     if (reachMaxThreshold) {
+        HIVIEW_MutexLock(g_eventFlushInfo.cacheMutex);
         if ((c->usedSize + sizeof(HiEventCommon) + event->common.len) > EVENT_CACHE_SIZE) {
             if (WriteToCache(c, (uint8 *)&(event->common), sizeof(HiEventCommon)) == sizeof(HiEventCommon)) {
                 WriteToCache(c, event->payload, event->common.len);
@@ -273,6 +280,7 @@ void OutputEvent(const uint8 *data)
         } else {
             printf("HiEvent have no sufficient space to write, drop event id %d\n", event->common.eventId);
         }
+        HIVIEW_MutexUnlock(g_eventFlushInfo.cacheMutex);
     }
 }
 
@@ -331,13 +339,16 @@ static void Output2Flash(uint8 eventType)
         HIVIEW_MutexUnlock(g_eventFlushInfo.mutex);
         return;
     }
+    HIVIEW_MutexLock(g_eventFlushInfo.cacheMutex);
     outputSize = c->usedSize;
     if (outputSize < sizeof(HiEventCommon)) {
+        HIVIEW_MutexUnlock(g_eventFlushInfo.cacheMutex);
         HIVIEW_MutexUnlock(g_eventFlushInfo.mutex);
         return;
     }
     tmpBuffer = (uint8 *)HIVIEW_MemAlloc(MEM_POOL_HIVIEW_ID, outputSize);
     if (tmpBuffer == NULL) {
+        HIVIEW_MutexUnlock(g_eventFlushInfo.cacheMutex);
         HIVIEW_MutexUnlock(g_eventFlushInfo.mutex);
         return;
     }
@@ -353,6 +364,10 @@ static void Output2Flash(uint8 eventType)
             break;
         }
         payloadLen = pEventCommon->len;
+        // Never read beyond the snapshot size that tmpBuffer was allocated with.
+        if (payloadLen > (uint16)(outputSize - len)) {
+            payloadLen = (uint16)(outputSize - len);
+        }
         if (payloadLen > 0) {
             if (ReadFromCache(c, tmpBuffer + len, payloadLen) != payloadLen) {
                 continue;
@@ -360,6 +375,7 @@ static void Output2Flash(uint8 eventType)
             len += payloadLen;
         }
     }
+    HIVIEW_MutexUnlock(g_eventFlushInfo.cacheMutex);
     if (f->fhandle < 0) {
         ReInitHiEventFile(eventType);
     }
