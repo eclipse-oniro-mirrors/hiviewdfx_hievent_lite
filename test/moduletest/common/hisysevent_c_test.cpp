@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -676,13 +676,8 @@ HWTEST_F(HiSysEventCTest, HiSysEventCTest013, TestSize.Level3)
      * @tc.steps: step2. write event.
      * @tc.steps: step3. check the result of writing.
      */
-    // small侧WriteController限流窗口为5秒100条（standard为511条），
-    // 前序用例已写同domain/name事件耗尽窗口配额，先等待窗口老化清零
     constexpr unsigned int WRITE_CTRL_PERIOD_SECONDS = 6;
     sleep(WRITE_CTRL_PERIOD_SECONDS);
-    // small侧hiview接收socket为DGRAM, 连续突发写入会打满接收队列返回ERR_SEND_FAIL(-5),
-    // 需分批写入(每10条间隔200ms)才能全部写入成功; 总时长约2秒仍在流控窗口内,
-    // 保证第101条触发ERR_WRITE_IN_HIGH_FREQ(-6)
     constexpr int WRITE_BATCH_SIZE = 10;
     constexpr unsigned int WRITE_BATCH_INTERVAL_US = 200000;
     for (int i = 0; i <= 100; i++) { // the frequency is limited to 100 events every 5 seconds

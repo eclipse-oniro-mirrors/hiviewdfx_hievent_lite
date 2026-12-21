@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -481,8 +481,7 @@ void HiSysEvent::AppendStringArrayParam(EventBase& eventBase, const HiSysEventPa
         return;
     }
     for (size_t i = 0; i < param.arraySize; ++i) {
-        auto temp = array + i;
-        if (*temp == nullptr) {
+        if (auto temp = array + i; *temp == nullptr) {
             eventBase.SetRetCode(ERR_VALUE_INVALID);
             return;
         }
@@ -528,8 +527,7 @@ void HiSysEvent::AppendParam(EventBase& eventBase, const HiSysEventParam& param)
         &AppendInt64ArrayParam, &AppendUint64ArrayParam, &AppendFloatArrayParam, &AppendDoubleArrayParam,
         &AppendStringArrayParam,
     };
-    size_t paramType = param.t;
-    if (paramType < totalAppendFuncSize) {
+    if (size_t paramType = param.t; paramType < totalAppendFuncSize) {
         appendFuncs[paramType](eventBase, param);
     } else {
         eventBase.SetRetCode(ERR_VALUE_INVALID);

@@ -19,10 +19,6 @@ if (ohos_kernel_type == "linux") {
       "include",
       "../hisysevent/include",
       "../../../../adapter/native/idl/include",
-      "//base/hiviewdfx/hilog_lite/interfaces/native/innerkits/hilog",
-      "//base/hiviewdfx/hilog_lite/interfaces/native/innerkits",
-      "//base/hiviewdfx/hievent_lite/frameworks/native/util/include",
-      "//third_party/bounds_checking_function/include",
     ]
   }
 
@@ -40,10 +36,12 @@ if (ohos_kernel_type == "linux") {
 
     public_configs = [ ":hisyseventmanager_config" ]
 
-    public_deps = [
+    deps = [
       "../../../../adapter/native/idl:sys_event_impl_client",
       "../../../../frameworks/native/util:hisysevent_util",
       "../hisysevent:libhisysevent",
+      "//foundation/communication/ipc/interfaces/innerkits/c/ipc:ipc_single",
+      "//foundation/systemabilitymgr/samgr_lite/samgr:samgr",
       "//third_party/bounds_checking_function:libsec_shared",
       "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
       "//third_party/jsoncpp:jsoncpp_static",

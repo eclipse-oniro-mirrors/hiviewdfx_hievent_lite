@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -62,10 +62,6 @@ void HiSysEventCallbackStub::Init()
     objectStub_.args = this;
     objectStub_.isRemote = false;
     clientIdentity_.handle = IPC_INVALID_HANDLE;
-    // token掺入pid：同一二进制多进程实例的stub单例地址（cookie）相同，
-    // 服务端按SvcIdentity(handle+token+cookie)区分订阅者时会被判为同一订阅者
-    // 导致后注册覆盖先注册（多窗口订阅只有一个收到事件）；掺pid后标识进程唯一。
-    // 注：cookie保持stub地址不变（收包侧按tr->cookie反查ObjectStub，不可改）
     clientIdentity_.token = static_cast<uint32_t>(getpid());
     clientIdentity_.cookie = reinterpret_cast<uintptr_t>(&objectStub_);
     isInited_ = true;

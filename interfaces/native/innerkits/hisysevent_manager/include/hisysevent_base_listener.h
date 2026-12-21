@@ -60,7 +60,7 @@ private:
 private:
     std::shared_ptr<HiSysEventListener> listener;
 
-friend class HiSysEventBaseManager;
+    friend class HiSysEventBaseManager;
 };
 } // namespace HiviewDFX
 } // namespace OHOS

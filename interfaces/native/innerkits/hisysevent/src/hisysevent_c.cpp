@@ -28,10 +28,6 @@
 
 namespace OHOS {
 namespace HiviewDFX {
-// C++11: static constexpr data members odr-used (e.g. passed to const char*)
-// require out-of-class definitions; in C++17 they are implicitly inline.
-constexpr char HiSysEvent::Domain::HIVIEWDFX[];
-constexpr char HiSysEvent::Domain::FILEMANAGEMENT[];
 int HiSysEventInnerWrite(const char* func, int64_t line, const std::string& domain, const std::string& name,
     HiSysEventEventType type, const HiSysEventParam params[], size_t size)
 {

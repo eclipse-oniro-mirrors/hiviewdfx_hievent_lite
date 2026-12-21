@@ -15,18 +15,15 @@ if (ohos_kernel_type == "linux") {
   import("//build/lite/config/component/lite_component.gni")
 
   config("hisysevent_config") {
+    cflags_cc = [ "-std=c++17" ]
     include_dirs = [
       "include",
-      "//base/hiviewdfx/hilog_lite/interfaces/native/innerkits/hilog",
-      "//base/hiviewdfx/hilog_lite/interfaces/native/innerkits",
-      "//third_party/bounds_checking_function/include",
     ]
   }
 
   static_library("libhisysevent") {
     sources = [
       "src/encoded_param.cpp",
-      "src/event_socket_factory.cpp",
       "src/hisysevent.cpp",
       "src/hisysevent_c.cpp",
       "src/raw_data.cpp",
@@ -39,7 +36,7 @@ if (ohos_kernel_type == "linux") {
 
     public_configs = [ ":hisysevent_config" ]
 
-    public_deps = [
+    deps = [
       "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
       "//third_party/bounds_checking_function:libsec_shared",
     ]

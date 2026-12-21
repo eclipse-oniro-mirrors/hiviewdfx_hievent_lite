@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -55,7 +55,7 @@ int32_t HiSysEventBaseManager::RemoveListener(std::shared_ptr<HiSysEventBaseList
 int32_t HiSysEventBaseManager::Query(struct QueryArg& arg, std::vector<QueryRule>& rules,
     std::shared_ptr<HiSysEventBaseQueryCallback> callback)
 {
-    auto proxy = std::unique_ptr<HiSysEventDelegate>(new HiSysEventDelegate());
+    auto proxy = std::make_unique<HiSysEventDelegate>();
     if (proxy != nullptr) {
         return proxy->Query(arg, rules, callback);
     }

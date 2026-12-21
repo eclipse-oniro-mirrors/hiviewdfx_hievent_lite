@@ -40,6 +40,11 @@ enum DataCodedType: uint8_t {
     DSTRING_ARRAY,
 };
 
+template<typename T>
+inline static constexpr bool isUnsignedNum = std::is_same_v<std::decay_t<T>, std::uint8_t> ||
+    std::is_same_v<std::decay_t<T>, std::uint16_t> || std::is_same_v<std::decay_t<T>, std::uint32_t> ||
+    std::is_same_v<std::decay_t<T>, uint64_t>;
+
 class RawDataEncoder {
 public:
     static bool ValueTypeEncoded(RawData& data, bool isArray, ValueType valueType,
@@ -51,6 +56,9 @@ public:
     template<typename T>
     static bool UnsignedVarintEncoded(RawData& data, const EncodeType type, T val)
     {
+        if constexpr (!isUnsignedNum<T>) {
+            return false;
+        }
         uint8_t cpyVal = EncodedTag(static_cast<uint8_t>(type)) | ((val < TAG_BYTE_BOUND) ? 0 : TAG_BYTE_BOUND) |
             static_cast<uint8_t>(val & TAG_BYTE_MASK);
         if (!data.Append(reinterpret_cast<uint8_t*>(&cpyVal), 1)) {

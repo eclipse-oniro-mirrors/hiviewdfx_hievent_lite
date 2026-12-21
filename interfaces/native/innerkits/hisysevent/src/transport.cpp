@@ -28,7 +28,6 @@
 #include <unistd.h>
 
 #include "def.h"
-#include "event_socket_factory.h"
 #include "hilog/log.h"
 
 #undef LOG_DOMAIN
@@ -96,7 +95,10 @@ int Transport::SendToHiSysEventDataSource(RawData& rawData)
     auto retryTimes = RETRY_TIMES;
     std::string errDes;
     do {
-        auto serverAddr = EventSocketFactory::GetEventSocket(rawData);
+        struct sockaddr_un serverAddr = {
+            .sun_family = AF_UNIX,
+            .sun_path = "/dev/unix/socket/hisysevent",
+        };
         errDes = serverAddr.sun_path;
         sendRet = sendto(socketId, rawData.GetData(), rawData.GetDataLength(), 0,
             reinterpret_cast<sockaddr*>(&serverAddr), sizeof(serverAddr));
@@ -161,4 +163,3 @@ int Transport::SendData(RawData& rawData)
 }
 } // namespace HiviewDFX
 } // namespace OHOS
-

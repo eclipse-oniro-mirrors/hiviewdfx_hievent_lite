@@ -1,4 +1,4 @@
-# Copyright (c) 2020 Huawei Device Co., Ltd.
+# Copyright (c) 2020-2026 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -18,13 +18,13 @@ declare_args() {
   hievent_lite_cache_size = 256
   hievent_lite_file_buffer_size = 128
   hievent_lite_customize_implementation = false
+  hievent_lite_mini = false
 }
 
 if (ohos_kernel_type != "linux") {
   static_library("hievent_lite_static") {
     sources = [
-      "frameworks/hiview_event.c",
-      "frameworks/hiview_output_event.c",
+    "frameworks/mini/hiview_event.c"
     ]
     defines = [
       "FAULT_EVENT_FILE_SIZE=$hievent_lite_fault_file_size",
@@ -35,42 +35,34 @@ if (ohos_kernel_type != "linux") {
     ]
     include_dirs = [
       "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits",
-      "//base/hiviewdfx/hilog_lite/interfaces/native/kits/hilog_lite",
-      "//base/hiviewdfx/hiview_lite",
+      "//base/hiviewdfx/hiview_lite/service/mini/include",
       "//commonlibrary/utils_lite/include",
       "//third_party/bounds_checking_function/include",
       "//foundation/systemabilitymgr/samgr_lite/interfaces/kits/samgr",
     ]
     public_configs = [ "//base/hiviewdfx/hiview_lite:hiview_lite_config" ]
     deps = [ "//base/hiviewdfx/hiview_lite" ]
+    if (hievent_lite_mini == true) {
+      sources += ["frameworks/mini/hiview_output_event_mini.c"]
+      defines += ["HIEVENT_LITE_MINI"]
+    } else {
+      sources += ["frameworks/mini/hiview_output_event.c"]
+    }
   }
 }
 
-# small设备hisysevent客户端（打点/订阅/查询/工具，接口对齐standard hisysevent）
 if (ohos_kernel_type == "linux") {
   import("//build/lite/config/component/lite_component.gni")
-  declare_args() {
-    # small设备是否使能hisysevent命令行工具（hisysevent -r/-l/-t/-c）
-    hisysevent_small_enable_tool = true
-
-    # small设备是否使能hisysevent JS接口（基于ace_engine_lite JSI，默认关闭，后续迭代使能）
-    hisysevent_small_enable_js = false
-  }
 
   lite_component("hisysevent_small") {
     features = [
-      "interfaces/native/innerkits/hisysevent:libhisysevent",
       "adapter/native/idl:sys_event_impl_client",
-      "interfaces/native/innerkits/hisysevent_manager:libhisyseventmanager",
       "frameworks/native/util:hisysevent_util",
+      "frameworks/native:hisysevent",
+      "interfaces/js/kits/jsi:hisysevent_jsi",
+      "interfaces/native/innerkits/hisysevent:libhisysevent",
+      "interfaces/native/innerkits/hisysevent_manager:libhisyseventmanager",
     ]
-
-    if (hisysevent_small_enable_tool) {
-      features += [ "frameworks/native:hisysevent" ]
-    }
-    if (hisysevent_small_enable_js) {
-      features += [ "interfaces/js/kits/jsi:hisysevent_jsi" ]
-    }
   }
 }
 

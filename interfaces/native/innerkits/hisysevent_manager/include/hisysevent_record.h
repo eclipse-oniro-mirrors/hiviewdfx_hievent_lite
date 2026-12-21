@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
- 
+
 #ifndef HISYSEVENT_RECORD_H
 #define HISYSEVENT_RECORD_H
 

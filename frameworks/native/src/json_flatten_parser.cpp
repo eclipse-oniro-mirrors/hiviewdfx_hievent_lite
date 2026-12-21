@@ -25,12 +25,12 @@
 namespace OHOS {
 namespace HiviewDFX {
 namespace {
-    struct Initializer {
-        Initializer()
-        {
-            JsonFlattenParser::Initialize();
-        }
-    };
+struct Initializer {
+    Initializer()
+    {
+        JsonFlattenParser::Initialize();
+    }
+};
 }
 
 uint8_t JsonFlattenParser::charFilter[JsonFlattenParser::CHAR_RANGE] { 0 };

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -22,7 +22,6 @@
 #include <string>
 #include <sstream>
 #include <vector>
-#include <cstddef>
 
 #include "encoded_param.h"
 #include "def.h"
@@ -45,59 +44,31 @@ namespace HiviewDFX {
 
 static constexpr char DOMAIN_MASKS_DEF[] = DOMAIN_MASKS;
 
-// -----------------------------------------------------------------------------
-// C++11 constexpr string helpers
-// -----------------------------------------------------------------------------
-namespace Detail {
-
-constexpr std::size_t NPOS = static_cast<std::size_t>(-1);
-
-constexpr std::size_t StrLen(const char* s)
-{
-    return *s == '\0' ? 0 : 1 + StrLen(s + 1);
-}
-
-constexpr std::size_t FindChar(const char* s, char c, std::size_t pos)
-{
-    return s[pos] == '\0' ? NPOS : (s[pos] == c ? pos : FindChar(s, c, pos + 1));
-}
-
-constexpr bool StrEqualN(const char* a, const char* b, std::size_t n, std::size_t i = 0)
-{
-    return i >= n ? true : (a[i] == b[i] && StrEqualN(a, b, n, i + 1));
-}
-
-} // namespace Detail
-
 // split domain masks by '|', then compare with str
-template<const char* domain, const char* masks, std::size_t pos = 0>
+template<const std::string_view& str, const std::string_view& masks, std::string::size_type pos = 0>
 struct IsMaskedImpl {
-    static constexpr std::size_t newpos = Detail::FindChar(masks, '|', pos);
-    static constexpr std::size_t subLen =
-        (newpos == Detail::NPOS) ? Detail::StrLen(masks + pos) : (newpos - pos);
-    static constexpr bool matchHere =
-        (Detail::StrLen(domain) == subLen) &&
-        Detail::StrEqualN(masks + pos, domain, subLen);
-    static constexpr bool value =
-        matchHere ||
-        (newpos != Detail::NPOS && IsMaskedImpl<domain, masks, newpos + 1>::value);
+    inline static constexpr auto newpos = masks.find('|', pos);
+    inline static constexpr bool value =
+        IsMaskedImpl<str, masks, (newpos != std::string_view::npos) ? newpos + 1 : newpos>::value ||
+        (pos != newpos && pos != masks.size() &&
+            masks.substr(pos, (newpos != std::string_view::npos) ? newpos - pos
+                : masks.size() - pos).compare(str) == 0);
 };
 
-template<const char* domain, const char* masks>
-struct IsMaskedImpl<domain, masks, Detail::NPOS> {
-    static constexpr bool value = false;
+template<const std::string_view& str, const std::string_view& masks>
+struct IsMaskedImpl<str, masks, std::string_view::npos> {
+    inline static constexpr bool value = false;
 };
 
 template<const char* domain, const char* domainMasks>
 struct IsMaskedCvt {
-    static constexpr bool value = IsMaskedImpl<domain, domainMasks>::value;
+    inline static constexpr std::string_view domainView {domain};
+    inline static constexpr std::string_view domainMasksView {domainMasks};
+    inline static constexpr bool value = IsMaskedImpl<domainView, domainMasksView>::value;
 };
 
-// variable template `isMasked<domain>` replaced by struct template
 template<const char* domain>
-struct IsMasked {
-    static constexpr bool value = IsMaskedCvt<domain, DOMAIN_MASKS_DEF>::value;
-};
+inline static constexpr bool isMasked = IsMaskedCvt<domain, DOMAIN_MASKS_DEF>::value;
 
 class HiSysEvent {
 public:
@@ -108,183 +79,7 @@ public:
     // system event domain list
     class Domain {
     public:
-        static constexpr char AAFWK[] = "AAFWK";
-        static constexpr char ACCESS_TOKEN[] = "ACCESS_TOKEN";
-        static constexpr char ACCESSIBILITY[] = "ACCESSIBILITY";
-        static constexpr char ACCESSIBILITY_UE[] = "ACCESSIBILITY_UE";
-        static constexpr char ACCOUNT[] = "ACCOUNT";
-        static constexpr char ACE[] = "ACE";
-        static constexpr char ACE_UE[] = "ACE_UE";
-        static constexpr char AI[] = "AI";
-        static constexpr char APPEXECFWK[] = "APPEXECFWK";
-        static constexpr char APPSPAWN[] = "APPSPAWN";
-        static constexpr char ARKTS_RUNTIME[] = "ARKTS_RUNTIME";
-        static constexpr char ARKTS_TASKPOOL[] = "ARKTS_TASKPOOL";
-        static constexpr char ARKWEB_UE[] = "ARKWEB_UE";
-        static constexpr char AUDIO[] = "AUDIO";
-        static constexpr char AV_SESSION[] = "AV_SESSION";
-        static constexpr char AV_CODEC[] = "AV_CODEC";
-        static constexpr char BACKGROUND_TASK[] = "BACKGROUND_TASK";
-        static constexpr char BARRIER_FREE[] = "BARRIERFREE";
-        static constexpr char BATTERY[] = "BATTERY";
-        static constexpr char BIOMETRICS[] = "BIOMETRICS";
-        static constexpr char BLUETOOTH[] = "BLUETOOTH";
-        static constexpr char BT_SERVICE[] = "BT_SERVICE";
-        static constexpr char BUNDLE_MANAGER[] = "BUNDLE_MANAGER";
-        static constexpr char BUNDLEMANAGER_UE[] = "BUNDLEMANAGER_UE";
-        static constexpr char CAM_DRV[] = "CAM_DRV";
-        static constexpr char CAMERA[] = "CAMERA";
-        static constexpr char CAMERA_ARCH[] = "CAMERA_ARCH";
-        static constexpr char CAMERA_HAL[] = "CAMERA_HAL";
-        static constexpr char CAMERA_IPS[] = "CAMERA_IPS";
-        static constexpr char CAST_ENGINE[] = "CASTENGINE";
-        static constexpr char CCRUNTIME[] = "CCRUNTIME";
-        static constexpr char CDS[] = "CDS";
-        static constexpr char CERT_MANAGER[] = "CERT_MANAGER";
-        static constexpr char CJ_RUNTIME[] = "CJ_RUNTIME";
-        static constexpr char CLICKPAD[] = "CLICKPAD";
-        static constexpr char CLICKPAD_UE[] = "CLICKPAD_UE";
-        static constexpr char CODE_SIGN[] = "CODE_SIGN";
-        static constexpr char COMMONEVENT[] = "COMMONEVENT";
-        static constexpr char COMMUNICATION[] = "COMMUNICATION";
-        static constexpr char COMPANION_AUTH[] = "COMPANION_AUTH";
-        static constexpr char CONTAINER[] = "CONTAINER";
-        static constexpr char CONTAINER_COMM[] = "CONTAINER_COMM";
-        static constexpr char CUSTOMIZATION_CONFIG[] = "CUST_CONFIG";
-        static constexpr char CUSTOMIZATION_EDM[] = "CUST_EDM";
-        static constexpr char DEVELOPTOOLS[] = "DEVELOPTOOLS";
-        static constexpr char DEVICE_AUTH[] = "DEVICE_AUTH";
-        static constexpr char DEVICE_AUTH_UE[] = "DEVICE_AUTH_UE";
-        static constexpr char DEVICE_PROFILE[] = "DEVICE_PROFILE";
-        static constexpr char DISPLAY[] = "DISPLAY";
-        static constexpr char DISTRIBUTED_AUDIO[] = "DISTAUDIO";
-        static constexpr char DISTRIBUTED_CAMERA[] = "DISTCAMERA";
-        static constexpr char DISTRIBUTED_DATAMGR[] = "DISTDATAMGR";
-        static constexpr char DISTRIBUTED_DEVICE_MANAGER[] = "DISTDM";
-        static constexpr char DISTRIBUTED_HARDWARE_FWK[] = "DISTHWFWK";
-        static constexpr char DISTRIBUTED_INPUT[] = "DISTINPUT";
-        static constexpr char DISTRIBUTED_SCHEDULE[] = "DISTSCHEDULE";
-        static constexpr char DISTRIBUTED_SCREEN[] = "DISTSCREEN";
-        static constexpr char DLP_CRE_SERVICE[] = "DLP_CRE_SERVICE";
-        static constexpr char DLP[] = "DLP";
-        static constexpr char DRAG_UE[] = "DRAG_UE";
-        static constexpr char DSLM[] = "DSLM";
-        static constexpr char DSOFTBUS[] = "DSOFTBUS";
-        static constexpr char EAA[] = "EAA";
-        static constexpr char EL5_FILEKEY_MGR[] = "EL5_FILEKEY_MGR";
-        static constexpr char EXTERNAL_DEVICE[] = "EXTERNAL_DEVICE";
-        static constexpr char FACEID_ALGO[] = "FACEID_ALGO";
-        static constexpr char FACE_SETTINGS[] = "FACE_SETTINGS";
-        static constexpr char FIDO[] = "FIDO";
-        static constexpr char FILEMANAGEMENT[] = "FILEMANAGEMENT";
-        static constexpr char FFRT[] = "FFRT";
-        static constexpr char FOLDSTATE_UE[] = "FOLDSTATE_UE";
-        static constexpr char FORM_MANAGER[] = "FORM_MANAGER";
-        static constexpr char FORM_FWK_UE[] = "FORM_FWK_UE";
-        static constexpr char FP_SETTINGS[] = "FP_SETTINGS";
-        static constexpr char FRAMEWORK[] = "FRAMEWORK";
-        static constexpr char GLOBAL_I18N[] = "GLOBAL_I18N";
-        static constexpr char GLOBAL_RESMGR[] = "GLOBAL_RESMGR";
-        static constexpr char GLOBAL[] = "GLOBAL";
-        static constexpr char GRAPHIC[] = "GRAPHIC";
-        static constexpr char GRAPHICS_GAME[] = "GRAPHICS_GAME";
-        static constexpr char HDF_USB[] = "HDF_USB";
-        static constexpr char HIDUMPER[] = "HIDUMPER";
         static constexpr char HIVIEWDFX[] = "HIVIEWDFX";
-        static constexpr char HM_KERNEL[] = "HM_KERNEL";
-        static constexpr char HUKS[] = "HUKS";
-        static constexpr char IAWARE[] = "IAWARE";
-        static constexpr char IFAA[] = "IFAA";
-        static constexpr char IFAA_UE[] = "IFAA_UE";
-        static constexpr char SOTER[] = "SOTER";
-        static constexpr char IMS_UT[] = "IMS_UT";
-        static constexpr char INIT[] = "INIT";
-        static constexpr char INPUTMETHOD[] = "INPUTMETHOD";
-        static constexpr char INPUTMETHOD_UE[] = "INPUTMETHOD_UE";
-        static constexpr char INPUT_UE[] = "INPUT_UE";
-        static constexpr char INTELLI_ACCESSORIES[] = "INTELLIACC";
-        static constexpr char INTELLI_TV[] = "INTELLITV";
-        static constexpr char ISHARE[] = "ISHARE";
-        static constexpr char IVI_HARDWARE[] = "IVIHARDWARE";
-        static constexpr char JSVM_RUNTIME[] = "JSVM_RUNTIME";
-        static constexpr char LIVEVIEW_MANAGER[] = "LIVEVIEW_MANAGER";
-        static constexpr char LOCATION[] = "LOCATION";
-        static constexpr char MEDICAL_SENSOR[] = "MEDICAL_SENSOR";
-        static constexpr char MEMMGR[] = "MEMMGR";
-        static constexpr char MIGRATESERVER[] = "MIGRATESERVER";
-        static constexpr char MIGRATESERVER_UE[] = "MIGRATESERVER_UE";
-        static constexpr char MISCDEVICE[] = "MISCDEVICE";
-        static constexpr char MSDP[] = "MSDP";
-        static constexpr char MSDP_USS_UE[] = "MSDP_USS_UE";
-        static constexpr char MULTI_MEDIA[] = "MULTIMEDIA";
-        static constexpr char MULTI_MODAL_INPUT[] = "MULTIMODALINPUT";
-        static constexpr char MULTIWINDOW_UE[] = "MULTIWINDOW_UE";
-        static constexpr char NETMANAGER_STANDARD[] = "NETMANAGER";
-        static constexpr char NETMANAGER_UE[] = "NETMANAGER_UE";
-        static constexpr char NFC[] = "NFC";
-        static constexpr char NFC_EXT[] = "NFC_EXT";
-        static constexpr char NOTIFICATION[] = "NOTIFICATION";
-        static constexpr char PASTEBOARD[] = "PASTEBOARD";
-        static constexpr char PIN_AUTH_SA[] = "PIN_AUTH_SA";
-        static constexpr char POWER[] = "POWER";
-        static constexpr char POWER_UE[] = "POWER_UE";
-        static constexpr char PROFILER[] = "PROFILER";
-        static constexpr char PUSH_MANAGER[] = "PUSH_MANAGER";
-        static constexpr char RELIABILITY[] = "RELIABILITY";
-        static constexpr char REMOTE_COMMUNICATION[] = "REMOTE_COMM";
-        static constexpr char REQUEST[] = "REQUEST";
-        static constexpr char ROUTER[] = "ROUTER";
-        static constexpr char RSS[] = "RSS";
-        static constexpr char SAMGR[] = "SAMGR";
-        static constexpr char SANDBOX_MANAGER[] = "SANDBOX_MANAGER";
-        static constexpr char SCREEN_CHANGE_UE[] = "SCREEN_CHANGE_UE";
-        static constexpr char SE_BASE_SERVICES[] = "SE_BASE_SERVICES";
-        static constexpr char SECURE_ELEMENT[] = "SECURE_ELEMENT";
-        static constexpr char SECURITY_AUDIT[] = "SECURITY_AUDIT";
-        static constexpr char SECURITY_GUARD[] = "SECURITY_GUARD";
-        static constexpr char SEC_COMPONENT[] = "SEC_COMPONENT";
-        static constexpr char SELECTIONFWK[] = "SELECTIONFWK";
-        static constexpr char SENSOR[] = "SENSOR";
-        static constexpr char SETTINGS_APP[] = "SETTINGS_APP_UE";
-        static constexpr char SOURCE_CODE_TRANSFORMER[] = "SRCTRANSFORMER";
-        static constexpr char STARTUP[] = "STARTUP";
-        static constexpr char STATS[] = "STATS";
-        static constexpr char SWING_UE[] = "SWING_UE";
-        static constexpr char TASK_MANAGER[] = "TASK_MANAGER";
-        static constexpr char TASK_MANAGER_UE[] = "TASK_MANAGER_UE";
-        static constexpr char TELEMETRY[] = "TELEMETRY";
-        static constexpr char TELEPHONY[] = "TELEPHONY";
-        static constexpr char THEME[] = "THEME";
-        static constexpr char THEME_MGR[] = "THEME_MGR";
-        static constexpr char THERMAL[] = "THERMAL";
-        static constexpr char TIME[] = "TIME";
-        static constexpr char TV_ACCESSORY[] = "TV_ACCESSORY";
-        static constexpr char TV_ACCESSORY_UE[] = "TV_ACCESSORY_UE";
-        static constexpr char UPDATE[] = "UPDATE";
-        static constexpr char UPDATE_DUE[] = "UPDATE_DUE";
-        static constexpr char UPDATE_DUE_UE[] = "UPDATE_DUE_UE";
-        static constexpr char UPDATE_OUC[] = "UPDATE_OUC";
-        static constexpr char UPDATE_OUC_UE[] = "UPDATE_OUC_UE";
-        static constexpr char USB[] = "USB";
-        static constexpr char USERIAM_FACE_HDF[] = "USERIAM_FACE_HDF";
-        static constexpr char USERIAM_FP_HDF[] = "USERIAM_FP_HDF";
-        static constexpr char USERIAM_FWK[] = "USERIAM_FWK";
-        static constexpr char USERIAM_FWK_HDF[] = "USERIAM_FWK_HDF";
-        static constexpr char USERIAM_PIN[] = "USERIAM_PIN";
-        static constexpr char USERIAM_PIN_HDF[] = "USERIAM_PIN_HDF";
-        static constexpr char UWB[] = "UWB";
-        static constexpr char VIR_SERVICE[] = "VIR_SERVICE";
-        static constexpr char VM_SERVICE_UE[] = "VM_SERVICE_UE";
-        static constexpr char VM_SERVICE[] = "VM_SERVICE";
-        static constexpr char WATCH_SENSORHUB[] = "WATCH_SENSORHUB";
-        static constexpr char WAUDIO_STEREO[] = "WAUDIO_STEREO";
-        static constexpr char WEARABLE_HARDWARE[] = "WEARABLEHW";
-        static constexpr char WEARABLE[] = "WEARABLE";
-        static constexpr char WEBVIEW[] = "WEBVIEW";
-        static constexpr char WINDOW_MANAGER[] = "WINDOWMANAGER";
-        static constexpr char WORK_SCHEDULER[] = "WORKSCHEDULER";
-        static constexpr char MMS_UE[] = "MMS_UE";
-        static constexpr char OTHERS[] = "OTHERS";
     };
 
     enum EventType {
@@ -319,9 +114,7 @@ public:
         return InnerWrite(domain, eventName, type, timeStamp, keyValues...);
     }
 
-    // unmasked overload: std::enable_if_t<!isMasked<domain>>  ->  enable_if<!IsMasked<domain>::value>::type
-    template<const char* domain, typename... Types,
-             typename std::enable_if<!IsMasked<domain>::value>::type* = nullptr>
+    template<const char* domain, typename... Types, std::enable_if_t<!isMasked<domain>>* = nullptr>
     static int Write(const char* func, int64_t line, const std::string& eventName,
         EventType type, Types... keyValues)
     {
@@ -345,11 +138,8 @@ public:
         return InnerWrite(std::string(domain), eventName, type, timeStamp, keyValues...);
     }
 
-    // masked overload: std::enable_if_t<isMasked<domain>>  ->  enable_if<IsMasked<domain>::value>::type
-    // C++11 下 constexpr 函数不能带 std::string 参数，去掉 constexpr
-    template<const char* domain, typename... Types,
-             typename std::enable_if<IsMasked<domain>::value>::type* = nullptr>
-    static int Write(const char*, int64_t, const std::string&, EventType, Types...)
+    template<const char* domain, typename... Types, std::enable_if_t<isMasked<domain>>* = nullptr>
+    inline static constexpr int Write(const char*, int64_t, const std::string&, EventType, Types...)
     {
         // do nothing
         return ERR_DOMAIN_MASKED;
@@ -816,32 +606,6 @@ private:
     static void AppendParam(EventBase& eventBase, const HiSysEventParam& param);
 };
 
-// -----------------------------------------------------------------------------
-// C++11 replacement for `if constexpr`
-// -----------------------------------------------------------------------------
-namespace Detail {
-
-template<const char* domain, bool masked>
-struct WriteIfMasked {
-    template<typename... Types>
-    static int Call(const char*, int64_t, const std::string&, HiSysEvent::EventType, Types...)
-    {
-        return ERR_DOMAIN_MASKED;
-    }
-};
-
-template<const char* domain>
-struct WriteIfMasked<domain, false> {
-    template<typename... Types>
-    static int Call(const char* func, int64_t line, const std::string& eventName,
-        HiSysEvent::EventType type, Types... keyValues)
-    {
-        return HiSysEvent::Write<domain>(func, line, eventName, type, keyValues...);
-    }
-};
-
-} // namespace Detail
-
 /**
  * @brief Macro interface for writing system event.
  * @param domain      event domain.
@@ -852,9 +616,14 @@ struct WriteIfMasked<domain, false> {
  *     less than 0 means failure.
  */
 #define HiSysEventWrite(domain, eventName, type, ...) \
-    OHOS::HiviewDFX::Detail::WriteIfMasked<domain, OHOS::HiviewDFX::IsMasked<domain>::value>::Call( \
-        __FUNCTION__, __LINE__, eventName, type, ##__VA_ARGS__)
-
+({ \
+    int hiSysEventWriteRet2023___ = OHOS::HiviewDFX::ERR_DOMAIN_MASKED; \
+    if constexpr (!OHOS::HiviewDFX::isMasked<domain>) { \
+        hiSysEventWriteRet2023___ = OHOS::HiviewDFX::HiSysEvent::Write<domain>(__FUNCTION__, __LINE__, \
+            eventName, type, ##__VA_ARGS__); \
+    } \
+    hiSysEventWriteRet2023___; \
+})
 } // namespace HiviewDFX
 } // namespace OHOS
 

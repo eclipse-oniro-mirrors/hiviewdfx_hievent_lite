@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -35,14 +35,15 @@ namespace {
 constexpr char ARRY_SIZE[] = "arrsize";
 constexpr char DECORATE_PREFIX[] = "\033[31m";
 constexpr char DECORATE_SUFFIX[] = "\033[0m";
-constexpr char HISYSEVENT_YAML_DEF_JSON_PATH[] = "/data/system/hiview/unzip_configs/sys_event_def/hisysevent.def";
+constexpr char HISYSEVENT_YAML_DEF_JSON_PATH[] =
+    "/data/service/el1/public/hiview/unzip_configs/sys_event_def/hisysevent.def";
 constexpr char LEVEL[] = "level";
 constexpr char LEVEL_KEY[] = "level_";
 constexpr char TYPE[] = "type";
 constexpr int BASE_INDEX = 0;
 constexpr int DOMAIN_INDEX = 1;
 constexpr int NAME_INDEX = 2;
-const char* g_innerBuildKeys[] = {
+const char* const INNER_BUILD_KEYS[] = {
     "__BASE", "domain_", "name_", "type_", "level_", "tag_",
     "time_", "tz_", "pid_", "tid_", "uid_", "traceid_", "log_",
     "id_", "spanid_", "pspanid_", "trace_flag_", "info_", "seq_",
@@ -106,7 +107,7 @@ Validity HiSysEventJsonDecorator::CheckLevelValidity(const Json::Value& baseInfo
         return Validity::KEY_INVALID;
     }
     std::string levelDes = baseInfo[LEVEL].asString();
-    if (std::any_of(std::begin(VALID_LEVELS), std::end(VALID_LEVELS), [&levelDes] (const std::string& level) {
+    if (std::any_of(std::begin(VALID_LEVELS), std::end(VALID_LEVELS), [&levelDes] (auto& level) {
         return level == levelDes;
     })) {
         return Validity::KV_BOTH_VALID;
@@ -121,12 +122,12 @@ bool HiSysEventJsonDecorator::CheckEventDecorationNeed(const Json::Value& eventJ
         return true;
     }
     std::string domain;
-    auto eventDomainJson = eventJson[g_innerBuildKeys[DOMAIN_INDEX]];
+    auto eventDomainJson = eventJson[INNER_BUILD_KEYS[DOMAIN_INDEX]];
     if (eventDomainJson.isString()) {
         domain = eventDomainJson.asString();
     }
     std::string name;
-    auto eventNameJson = eventJson[g_innerBuildKeys[NAME_INDEX]];
+    auto eventNameJson = eventJson[INNER_BUILD_KEYS[NAME_INDEX]];
     if (eventNameJson.isString()) {
         name = eventNameJson.asString();
     }
@@ -142,8 +143,8 @@ bool HiSysEventJsonDecorator::CheckEventDecorationNeed(const Json::Value& eventJ
         return true;
     }
     auto baseInfoNeed = false;
-    if (definedName.isMember(g_innerBuildKeys[BASE_INDEX])) {
-        baseInfoNeed = baseJsonInfoHandler(definedName[g_innerBuildKeys[BASE_INDEX]]);
+    if (definedName.isMember(INNER_BUILD_KEYS[BASE_INDEX])) {
+        baseInfoNeed = baseJsonInfoHandler(definedName[INNER_BUILD_KEYS[BASE_INDEX]]);
     }
     auto extensiveInfoNeed = extensiveJsonInfoHandler(eventJson, definedName);
     return baseInfoNeed || extensiveInfoNeed;
@@ -203,10 +204,10 @@ std::string HiSysEventJsonDecorator::DecorateEventJsonStr(const HiSysEventRecord
                 bool ret = false;
                 for (auto it = attrList.cbegin(); it != attrList.cend(); it++) {
                     std::string key = *it;
-                    if (std::find_if(std::begin(g_innerBuildKeys), std::end(g_innerBuildKeys),
+                    if (std::find_if(std::cbegin(INNER_BUILD_KEYS), std::cend(INNER_BUILD_KEYS),
                         [&ret, &eventJson, &key, &definedName] (const char* ele) {
                             return (key.compare(ele) == 0);
-                        }) == std::end(g_innerBuildKeys)) {
+                        }) == std::cend(INNER_BUILD_KEYS)) {
                         ret = this->CheckAttrDecorationNeed(eventJson, key, definedName) || ret;
                     }
                 }

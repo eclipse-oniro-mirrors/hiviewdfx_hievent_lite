@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -201,9 +201,6 @@ HWTEST_F(HiSysEventWroteResultCheckTest, HiSysEventWroteResultCheckTest004, Test
     auto watcher = std::make_shared<Watcher>([val] (std::shared_ptr<HiSysEventRecord> sysEvent) {
         ASSERT_NE(sysEvent, nullptr);
         std::string eventJsonStr = sysEvent->AsJson();
-        // small侧推送时序: SysEventDispatcher 在 EventValidator/SysEventStore 之前,
-        // JSON 生成时 level_/seq_ 均未设置, AsJsonStr 尾逗号被去掉(值后直接 '}'),
-        // 断言不带尾逗号以同时兼容 standard(后有 ",\"level_\"") 与 small(后有 '}') 格式
         ASSERT_TRUE(IsContains(eventJsonStr, "\"" + std::string(PARAM_KEY) + "\":30949.4"));
     });
     WriteAndWatchEvent(watcher, val);

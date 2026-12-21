@@ -22,7 +22,7 @@ using namespace OHOS::HiviewDFX;
 
 int main(int argc, char* argv[])
 {
-    std::unique_ptr<HiSysEventTool> client(new HiSysEventTool());
+    std::unique_ptr<HiSysEventTool> client = std::make_unique<HiSysEventTool>();
     if (client == nullptr) {
         _exit(-1);
     }
@@ -34,8 +34,6 @@ int main(int argc, char* argv[])
         client->DoCmdHelp();
         _exit(-1);
     }
-    thread binderThread(HiSysEventDelegate::BinderFunc);
-    binderThread.detach();
 
     client->WaitClient();
     _exit(0);

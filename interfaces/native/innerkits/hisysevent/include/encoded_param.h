@@ -17,7 +17,6 @@
 #define HISYSEVENT_INTERFACE_ENCODE_INCLUDE_ENCODED_PARAM_H
 
 #include <cstdarg>
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -53,7 +52,9 @@ protected:
     bool hasEncoded_ = false;
 };
 
-template<typename T>
+template<typename T,
+    std::enable_if_t<std::is_same_v<std::decay_t<T>, uint8_t> || std::is_same_v<std::decay_t<T>, uint16_t> ||
+    std::is_same_v<std::decay_t<T>, uint32_t> || std::is_same_v<std::decay_t<T>, uint64_t>>* = nullptr>
 class UnsignedVarintEncodedParam : public EncodedParam {
 public:
     UnsignedVarintEncodedParam(const std::string& key, T val): EncodedParam(key)
@@ -81,7 +82,9 @@ private:
     T val_;
 };
 
-template<typename T>
+template<typename T,
+    std::enable_if_t<std::is_same_v<std::decay_t<T>, uint8_t> || std::is_same_v<std::decay_t<T>, uint16_t> ||
+    std::is_same_v<std::decay_t<T>, uint32_t> || std::is_same_v<std::decay_t<T>, uint64_t>>* = nullptr>
 class UnsignedVarintEncodedArrayParam : public EncodedParam {
 public:
     UnsignedVarintEncodedArrayParam(const std::string& key, const std::vector<T>& vals): EncodedParam(key)
@@ -92,7 +95,7 @@ public:
             if (index > MAX_ARRAY_SIZE) {
                 break;
             }
-            vals_.push_back(*item);
+            vals_.emplace_back(*item);
         }
     }
 
@@ -120,7 +123,10 @@ private:
     std::vector<T> vals_;
 };
 
-template<typename T>
+template<typename T,
+    std::enable_if_t<std::is_same_v<std::decay_t<T>, bool> || std::is_same_v<std::decay_t<T>, int8_t> ||
+    std::is_same_v<std::decay_t<T>, int16_t> || std::is_same_v<std::decay_t<T>, int32_t> ||
+    std::is_same_v<std::decay_t<T>, int64_t>>* = nullptr>
 class SignedVarintEncodedParam : public EncodedParam {
 public:
     SignedVarintEncodedParam(const std::string& key, T val): EncodedParam(key)
@@ -148,7 +154,10 @@ private:
     T val_;
 };
 
-template<typename T>
+template<typename T,
+    std::enable_if_t<std::is_same_v<std::decay_t<T>, bool> || std::is_same_v<std::decay_t<T>, int8_t> ||
+    std::is_same_v<std::decay_t<T>, int16_t> || std::is_same_v<std::decay_t<T>, int32_t> ||
+    std::is_same_v<std::decay_t<T>, int64_t>>* = nullptr>
 class SignedVarintEncodedArrayParam : public EncodedParam {
 public:
     SignedVarintEncodedArrayParam(const std::string& key, const std::vector<T>& vals): EncodedParam(key)
@@ -159,7 +168,7 @@ public:
             if (index > MAX_ARRAY_SIZE) {
                 break;
             }
-            vals_.push_back(*item);
+            vals_.emplace_back(*item);
         }
     }
 
@@ -187,7 +196,8 @@ private:
     std::vector<T> vals_;
 };
 
-template<typename T>
+template<typename T,
+    std::enable_if_t<std::is_same_v<std::decay_t<T>, float> || std::is_same_v<std::decay_t<T>, double>>* = nullptr>
 class FloatingNumberEncodedParam : public EncodedParam {
 public:
     FloatingNumberEncodedParam(const std::string& key, T val): EncodedParam(key)
@@ -201,10 +211,10 @@ public:
             return false;
         }
         auto valueType = ValueType::UNKNOWN;
-        if (std::is_same<typename std::decay<T>::type, float>::value) {
+        if (std::is_same_v<std::decay_t<T>, float>) {
             valueType = ValueType::FLOAT;
         }
-        if (std::is_same<typename std::decay<T>::type, double>::value) {
+        if (std::is_same_v<std::decay_t<T>, double>) {
             valueType = ValueType::DOUBLE;
         }
         return RawDataEncoder::ValueTypeEncoded(*rawData_, false, valueType, 0);
@@ -222,7 +232,8 @@ private:
     T val_;
 };
 
-template<typename T>
+template<typename T,
+    std::enable_if_t<std::is_same_v<std::decay_t<T>, float> || std::is_same_v<std::decay_t<T>, double>>* = nullptr>
 class FloatingNumberEncodedArrayParam : public EncodedParam {
 public:
     FloatingNumberEncodedArrayParam(const std::string& key, const std::vector<T>& vals): EncodedParam(key)
@@ -234,7 +245,7 @@ public:
                 break;
             }
             if (std::isfinite(*item)) {
-                vals_.push_back(*item);
+                vals_.emplace_back(*item);
             } else {
                 vals_.emplace_back(0.0);
             }
@@ -247,10 +258,10 @@ public:
             return false;
         }
         auto valueType = ValueType::UNKNOWN;
-        if (std::is_same<typename std::decay<T>::type, float>::value) {
+        if (std::is_same_v<std::decay_t<T>, float>) {
             valueType = ValueType::FLOAT;
         }
-        if (std::is_same<typename std::decay<T>::type, double>::value) {
+        if (std::is_same_v<std::decay_t<T>, double>) {
             valueType = ValueType::DOUBLE;
         }
         return RawDataEncoder::ValueTypeEncoded(*rawData_, true, valueType, 0);
@@ -309,7 +320,7 @@ public:
             if (index > MAX_ARRAY_SIZE) {
                 break;
             }
-            vals_.push_back(*item);
+            vals_.emplace_back(*item);
         }
     }
 

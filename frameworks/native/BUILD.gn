@@ -19,13 +19,9 @@ config("hisysevent_tool_config") {
     "../../adapter/native/idl/include",
     "../../interfaces/native/innerkits/hisysevent/include",
     "../../interfaces/native/innerkits/hisysevent_manager/include",
-    "//base/hiviewdfx/hilog_lite/interfaces/native/innerkits/hilog",
-    "//base/hiviewdfx/hilog_lite/interfaces/native/innerkits",
-    "//third_party/bounds_checking_function/include",
   ]
 }
 
-# small设备hisysevent命令行工具（-r实时订阅 / -l历史查询 / -t标签 / -c标签匹配规则）
 executable("hisysevent") {
   sources = [
     "src/hisysevent_json_decorator.cpp",
@@ -42,6 +38,8 @@ executable("hisysevent") {
     "../../adapter/native/idl:sys_event_impl_client",
     "../../interfaces/native/innerkits/hisysevent:libhisysevent",
     "../../interfaces/native/innerkits/hisysevent_manager:libhisyseventmanager",
+    "//foundation/communication/ipc/interfaces/innerkits/c/ipc:ipc_single",
+    "//foundation/systemabilitymgr/samgr_lite/samgr:samgr",
     "//third_party/bounds_checking_function:libsec_shared",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
     "//third_party/jsoncpp:jsoncpp_static",

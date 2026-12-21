@@ -123,4 +123,3 @@ private:
 } // namespace OHOS
 
 #endif // ARG_RULES_H
-

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -26,9 +26,7 @@
 
 namespace OHOS {
 namespace HiviewDFX {
-/* small设备：客户端匿名接收stub（仿device_manager IpcClientStub）。
-   服务端通过 samgr_lite IPC 的 SendRequest 主动推送事件/查询结果到本进程，
-   本stub作为匿名IpcObjectStub接收并分发给用户listener/query callback。 */
+
 class HiSysEventCallbackStub {
 public:
     static HiSysEventCallbackStub& GetInstance();

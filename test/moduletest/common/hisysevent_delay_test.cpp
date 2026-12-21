@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -36,10 +36,8 @@ using namespace OHOS;
 using namespace OHOS::HiviewDFX;
 
 namespace {
+constexpr char TEST_DOMAIN[] = "AAFWK";
 constexpr int WROTE_TOTAL_CNT = 30;
-// small侧hiview接收socket为DGRAM, 客户端突发写入会打满接收队列导致EAGAIN(ERR_SEND_FAIL);
-// 另外WriteController流控为同key(事件名+调用点)5秒100条, 200ms/条使单用例时长(约6s)
-// 跨过流控窗口, 相邻用例共享key也不会累计超限
 constexpr unsigned int WRITE_INTERVAL_US = 200000;
 
 void WriteStringWithLength(const std::string testCaseName, const std::string testCaseDescription, int cnt)
@@ -49,7 +47,7 @@ void WriteStringWithLength(const std::string testCaseName, const std::string tes
     std::vector<int> wroteRet;
     int ret = SUCCESS;
     for (int i = 0; i < WROTE_TOTAL_CNT; ++i) {
-        ret = HiSysEventWrite(HiSysEvent::Domain::AAFWK, "LIFECYCLE_TIMEOUT", HiSysEvent::EventType::FAULT, "key",
+        ret = HiSysEventWrite(TEST_DOMAIN, "LIFECYCLE_TIMEOUT", HiSysEvent::EventType::FAULT, "key",
             param);
         wroteRet.emplace_back(ret);
         usleep(WRITE_INTERVAL_US);
@@ -64,7 +62,7 @@ void WriteSingleValue(const std::string testCaseName, const std::string testCase
     std::vector<int> wroteRet;
     int ret = SUCCESS;
     for (int i = 0; i < WROTE_TOTAL_CNT; ++i) {
-        ret = HiSysEventWrite(HiSysEvent::Domain::AAFWK, "LIFECYCLE_TIMEOUT", HiSysEvent::EventType::FAULT, "key",
+        ret = HiSysEventWrite(TEST_DOMAIN, "LIFECYCLE_TIMEOUT", HiSysEvent::EventType::FAULT, "key",
             val);
         wroteRet.emplace_back(ret);
         usleep(WRITE_INTERVAL_US);
@@ -101,7 +99,7 @@ HWTEST_F(HiSysEventDelayTest, HiSysEventDelayTest001, TestSize.Level1)
     std::vector<int> wroteRet;
     int ret = SUCCESS;
     for (int i = 0; i < WROTE_TOTAL_CNT; ++i) {
-        ret = HiSysEventWrite(HiSysEvent::Domain::AAFWK, "LIFECYCLE_TIMEOUT", HiSysEvent::EventType::FAULT);
+        ret = HiSysEventWrite(TEST_DOMAIN, "LIFECYCLE_TIMEOUT", HiSysEvent::EventType::FAULT);
         wroteRet.emplace_back(ret);
         usleep(WRITE_INTERVAL_US);
     }
@@ -240,7 +238,6 @@ HWTEST_F(HiSysEventDelayTest, HiSysEventDelayTest012, TestSize.Level1)
     WriteStringWithLength("HiSysEventDelayTest012", "Write a sysevent with a string param whose length is 256",
         256);
 }
-
 
 /**
  * @tc.name: HiSysEventDelayTest013

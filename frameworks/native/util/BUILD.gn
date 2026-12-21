@@ -22,5 +22,5 @@ static_library("hisysevent_util") {
 
   public_configs = [ ":hisysevent_util_config" ]
 
-  public_deps = [ "//third_party/bounds_checking_function:libsec_shared" ]
+  deps = [ "//third_party/bounds_checking_function:libsec_shared" ]
 }

@@ -53,7 +53,7 @@ void ParseNumFromStr(const std::string& numStr, T& num)
 inline bool IsSupportEventCheck()
 {
     std::ifstream file;
-    file.open("/data/system/hiview/unzip_configs/sys_event_def/hisysevent.def");
+    file.open("/data/service/el1/public/hiview/unzip_configs/sys_event_def/hisysevent.def");
     return file.is_open();
 }
 
@@ -302,13 +302,7 @@ bool HiSysEventTool::DoAction()
         }
         if (!clientCmdArg_.domain.empty() || !clientCmdArg_.eventName.empty() ||
             clientCmdArg_.eventType != INVALID_EVENT_TYPE) {
-            /* 事件名为空时不写入eventList（传空列表=域内全查）；若传{""}会被
-               small文件库当作字面名过滤，导致 -o <domain>（不带 -n）查不到任何事件 */
-            std::vector<std::string> eventList;
-            if (!clientCmdArg_.eventName.empty()) {
-                eventList.push_back(clientCmdArg_.eventName);
-            }
-            QueryRule rule(clientCmdArg_.domain, eventList,
+            QueryRule rule(clientCmdArg_.domain, { clientCmdArg_.eventName },
                 clientCmdArg_.ruleType, clientCmdArg_.eventType);
             queryRules.push_back(rule);
         }

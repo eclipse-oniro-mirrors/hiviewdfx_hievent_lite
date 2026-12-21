@@ -17,14 +17,7 @@ config("sys_event_impl_config") {
   include_dirs = [
     "include",
     "../../../interfaces/native/innerkits/hisysevent_manager/include",
-    "../../../interfaces/native/innerkits/hisysevent/include",
-    "//base/hiviewdfx/hilog_lite/interfaces/native/innerkits/hilog",
-    "//base/hiviewdfx/hilog_lite/interfaces/native/innerkits",
-    "//foundation/systemabilitymgr/samgr_lite/interfaces/kits/samgr",
-    "//foundation/systemabilitymgr/samgr_lite/interfaces/kits/registry",
-    "//foundation/communication/ipc/interfaces/innerkits/c/ipc/include",
-    "//commonlibrary/utils_lite/include",
-    "//third_party/bounds_checking_function/include",
+    "../../../interfaces/native/innerkits/hisysevent/include"
   ]
 }
 
@@ -40,7 +33,7 @@ static_library("sys_event_impl_client") {
 
   public_configs = [ ":sys_event_impl_config" ]
 
-  public_deps = [
+  deps = [
     "../../../interfaces/native/innerkits/hisysevent:libhisysevent",
     "//foundation/communication/ipc/interfaces/innerkits/c/ipc:ipc_single",
     "//foundation/systemabilitymgr/samgr_lite/samgr:samgr",

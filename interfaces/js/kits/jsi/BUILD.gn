@@ -13,7 +13,7 @@
 # limitations under the License.
 #
 
-shared_library("hisysevent_jsi") {
+static_library("hisysevent_jsi") {
   sources = [ "hisysevent_module.cpp" ]
 
   cflags = [ "-Wall" ]
@@ -22,11 +22,8 @@ shared_library("hisysevent_jsi") {
   include_dirs = [
     ".",
     "//base/hiviewdfx/hievent_lite/interfaces/native/innerkits/hisysevent/include",
-    "//base/hiviewdfx/hilog_lite/interfaces/native/innerkits/hilog",
-    "//base/hiviewdfx/hilog_lite/interfaces/native/innerkits",
     "//foundation/arkui/ace_engine_lite/interfaces/inner_api/builtin",
     "//foundation/arkui/ace_engine_lite/interfaces/inner_api/builtin/base",
-    "//third_party/bounds_checking_function/include",
   ]
 
   deps = [

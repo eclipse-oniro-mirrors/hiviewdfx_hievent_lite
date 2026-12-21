@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -31,9 +31,7 @@
 namespace OHOS {
 namespace HiviewDFX {
 namespace {
-/* small设备仅使用单个hisysevent socket（高优先级通道hisysevent_fast已合并）：
-   所有事件（含原高优类故障/卡顿事件）统一经普通通道上报，接收端由
-   hiview EventServer单socket轮询处理 */
+
 struct sockaddr_un normalAddr = {
     .sun_family = AF_UNIX,
     .sun_path = "/dev/unix/socket/hisysevent",

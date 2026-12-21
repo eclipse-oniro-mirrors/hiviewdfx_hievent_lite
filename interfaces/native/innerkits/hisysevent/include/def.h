@@ -65,4 +65,3 @@ static constexpr unsigned int MAX_DATA_SIZE = 384 * 1024;
 } // namespace OHOS
 
 #endif // HISYSEVENT_DEF_H
-

@@ -123,4 +123,3 @@ StringFilter& StringFilter::GetInstance()
 }
 } // namespace HiviewDFX
 } // namespace OHOS
-

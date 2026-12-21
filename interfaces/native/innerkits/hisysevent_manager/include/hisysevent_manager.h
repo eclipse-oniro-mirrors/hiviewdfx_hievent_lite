@@ -69,4 +69,3 @@ private:
 } // namespace OHOS
 
 #endif // HISYSEVENT_MANAGER_H
-

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -50,9 +50,6 @@ int32_t HiSysEventDelegate::AddListener(const std::shared_ptr<HiSysEventBaseList
     std::vector<SysEventRule> eventRules;
     ConvertListenerRule(rules, eventRules);
 
-    /* small设备：回调身份必须是客户端进程内的匿名接收stub（服务端通过
-       SendRequest主动推送事件到该SvcIdentity），不能用服务端自身的
-       SAMGR_GetRemoteIdentity，否则事件无法回推客户端。 */
     HiSysEventCallbackStub::GetInstance().AddListener(listener);
     if (!isListenerCallbackSet_) {
         listenerCallback_ = HiSysEventCallbackStub::GetInstance().GetSvcIdentity();
@@ -65,7 +62,6 @@ int32_t HiSysEventDelegate::AddListener(const std::shared_ptr<HiSysEventBaseList
 
 int32_t HiSysEventDelegate::RemoveListener(const std::shared_ptr<HiSysEventBaseListener> listener)
 {
-    (void)listener;
     if (!isListenerCallbackSet_) {
         return ERR_LISTENER_NOT_EXIST;
     }
@@ -92,7 +88,6 @@ int32_t HiSysEventDelegate::Query(const struct QueryArg& arg,
     std::vector<SysEventQueryRule> hospRules;
     ConvertQueryRule(rules, hospRules);
 
-    /* small设备：查询结果由服务端异步回推到客户端匿名接收stub */
     HiSysEventCallbackStub::GetInstance().SetQueryCallback(callback);
     SvcIdentity queryCallback = HiSysEventCallbackStub::GetInstance().GetSvcIdentity();
     SysEventServiceProxy serviceProxy(proxy);
@@ -123,12 +118,6 @@ void HiSysEventDelegate::ConvertQueryRule(const std::vector<QueryRule>& rules,
         });
         sysRules.emplace_back(rule.GetDomain(), events, rule.GetRuleType(), rule.GetEventType(), rule.GetCondition());
     });
-}
-
-void HiSysEventDelegate::BinderFunc()
-{
-    /* samgr_lite匿名接收stub（hisysevent_callback_stub）由IPC框架按cookie分发，
-       无需额外binder工作线程，保持空实现以对齐standard接口面 */
 }
 
 IClientProxy* HiSysEventDelegate::GetSysEventService() const
