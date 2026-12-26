@@ -40,10 +40,10 @@ if (ohos_kernel_type == "linux") {
       "../../../../adapter/native/idl:sys_event_impl_client",
       "../../../../frameworks/native/util:hisysevent_util",
       "../hisysevent:libhisysevent",
-      "//foundation/communication/ipc/interfaces/innerkits/c/ipc:ipc_single",
-      "//foundation/systemabilitymgr/samgr_lite/samgr:samgr",
-      "//third_party/bounds_checking_function:libsec_shared",
       "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+      "//foundation/communication/ipc/interfaces/innerkits/c/ipc:ipc_single",
+      "//foundation/systemabilitymgr/samgr_lite/samgr",
+      "//third_party/bounds_checking_function:libsec_shared",
       "//third_party/jsoncpp:jsoncpp_static",
     ]
   }

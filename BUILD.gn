@@ -23,9 +23,7 @@ declare_args() {
 
 if (ohos_kernel_type != "linux") {
   static_library("hievent_lite_static") {
-    sources = [
-    "frameworks/mini/hiview_event.c"
-    ]
+    sources = [ "frameworks/mini/hiview_event.c" ]
     defines = [
       "FAULT_EVENT_FILE_SIZE=$hievent_lite_fault_file_size",
       "UE_EVENT_FILE_SIZE=$hievent_lite_ue_file_size",
@@ -43,10 +41,10 @@ if (ohos_kernel_type != "linux") {
     public_configs = [ "//base/hiviewdfx/hiview_lite:hiview_lite_config" ]
     deps = [ "//base/hiviewdfx/hiview_lite" ]
     if (hievent_lite_mini == true) {
-      sources += ["frameworks/mini/hiview_output_event_mini.c"]
-      defines += ["HIEVENT_LITE_MINI"]
+      sources += [ "frameworks/mini/hiview_output_event_mini.c" ]
+      defines += [ "HIEVENT_LITE_MINI" ]
     } else {
-      sources += ["frameworks/mini/hiview_output_event.c"]
+      sources += [ "frameworks/mini/hiview_output_event.c" ]
     }
   }
 }

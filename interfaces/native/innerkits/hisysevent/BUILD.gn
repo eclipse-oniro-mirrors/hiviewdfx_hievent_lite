@@ -16,9 +16,7 @@ if (ohos_kernel_type == "linux") {
 
   config("hisysevent_config") {
     cflags_cc = [ "-std=c++17" ]
-    include_dirs = [
-      "include",
-    ]
+    include_dirs = [ "include" ]
   }
 
   static_library("libhisysevent") {

@@ -38,10 +38,10 @@ executable("hisysevent") {
     "../../adapter/native/idl:sys_event_impl_client",
     "../../interfaces/native/innerkits/hisysevent:libhisysevent",
     "../../interfaces/native/innerkits/hisysevent_manager:libhisyseventmanager",
-    "//foundation/communication/ipc/interfaces/innerkits/c/ipc:ipc_single",
-    "//foundation/systemabilitymgr/samgr_lite/samgr:samgr",
-    "//third_party/bounds_checking_function:libsec_shared",
     "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+    "//foundation/communication/ipc/interfaces/innerkits/c/ipc:ipc_single",
+    "//foundation/systemabilitymgr/samgr_lite/samgr",
+    "//third_party/bounds_checking_function:libsec_shared",
     "//third_party/jsoncpp:jsoncpp_static",
   ]
 }
