@@ -91,6 +91,9 @@ void HiSysEventCallbackStub::RemoveListener(const std::shared_ptr<HiSysEventBase
 
 void HiSysEventCallbackStub::SetQueryCallback(const std::shared_ptr<HiSysEventBaseQueryCallback> callback)
 {
+    // last-registration-wins and one-shot consumption semantics, see TestHiSysEventQ5:
+    // sequential rapid queries rely on the overwrite behavior, so a pending callback
+    // is intentionally replaced instead of rejecting the new registration
     std::lock_guard<std::mutex> lock(mutex_);
     queryCallback_ = callback;
 }
@@ -170,16 +173,26 @@ void HiSysEventCallbackStub::HandleQueryResult(IpcIo* data)
     std::vector<std::string> events;
     std::vector<int64_t> seqs;
     for (int32_t i = 0; i < count; ++i) {
-        (void)ReadStringFromIpc(data); // domain
-        (void)ReadStringFromIpc(data); // eventName
+        std::string domain = ReadStringFromIpc(data);
+        std::string eventName = ReadStringFromIpc(data);
+        if (domain.empty() && eventName.empty()) {
+            // no valid entry left in the parcel, stop to keep events and seqs consistent
+            HILOG_ERROR(LOG_CORE, "domain or eventName is empty.");
+            return;
+        }
         int32_t eventType = 0;
         if (!ReadInt32(data, &eventType)) {
-            break;
+            return;
         }
-        events.push_back(ReadStringFromIpc(data));
+        std::string jsonStr = ReadStringFromIpc(data);
+        if (jsonStr.empty()) {
+            return;
+        }
+        events.push_back(jsonStr);
         int64_t seq = 0;
         if (!ReadInt64(data, &seq)) {
-            break;
+            events.pop_back();
+            return;
         }
         seqs.push_back(seq);
     }

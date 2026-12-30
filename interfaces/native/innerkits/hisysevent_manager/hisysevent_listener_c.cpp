@@ -35,7 +35,11 @@ void HiSysEventListenerC::OnEvent(std::shared_ptr<OHOS::HiviewDFX::HiSysEventRec
         return;
     }
     HiSysEventRecordC record = {};
-    HiSysEventRecordConvertor::ConvertRecord(*sysEvent, record);
+    if (HiSysEventRecordConvertor::ConvertRecord(*sysEvent, record) != 0) {
+        HILOG_ERROR(LOG_CORE, "Failed to convert sys event to C record.");
+        HiSysEventRecordConvertor::DeleteRecord(record);
+        return;
+    }
     onEvent_(record);
     HiSysEventRecordConvertor::DeleteRecord(record);
 }

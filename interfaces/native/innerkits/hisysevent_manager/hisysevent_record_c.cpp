@@ -148,46 +148,73 @@ extern "C" {
 
 void OH_HiSysEvent_GetParamNames(const HiSysEventRecordC* record, char*** names, size_t* len)
 {
+    if (record == nullptr || names == nullptr || len == nullptr) {
+        return;
+    }
     GetParamNames(*record, names, *len);
 }
 
 int OH_HiSysEvent_GetParamInt64Value(const HiSysEventRecordC* record, const char* name, int64_t* value)
 {
+    if (record == nullptr || name == nullptr || value == nullptr) {
+        return ERR_NULL;
+    }
     return GetParamInt64Value(*record, name, *value);
 }
 
 int OH_HiSysEvent_GetParamUint64Value(const HiSysEventRecordC* record, const char* name, uint64_t* value)
 {
+    if (record == nullptr || name == nullptr || value == nullptr) {
+        return ERR_NULL;
+    }
     return GetParamUint64Value(*record, name, *value);
 }
 
 int OH_HiSysEvent_GetParamDoubleValue(const HiSysEventRecordC* record, const char* name, double* value)
 {
+    if (record == nullptr || name == nullptr || value == nullptr) {
+        return ERR_NULL;
+    }
     return GetParamDoubleValue(*record, name, *value);
 }
 
 int OH_HiSysEvent_GetParamStringValue(const HiSysEventRecordC* record, const char* name, char** value)
 {
+    if (record == nullptr || name == nullptr || value == nullptr) {
+        return ERR_NULL;
+    }
     return GetParamStringValue(*record, name, value);
 }
 
 int OH_HiSysEvent_GetParamInt64Values(const HiSysEventRecordC* record, const char* name, int64_t** value, size_t* len)
 {
+    if (record == nullptr || name == nullptr || value == nullptr || len == nullptr) {
+        return ERR_NULL;
+    }
     return GetParamInt64Values(*record, name, value, *len);
 }
 
 int OH_HiSysEvent_GetParamUint64Values(const HiSysEventRecordC* record, const char* name, uint64_t** value, size_t* len)
 {
+    if (record == nullptr || name == nullptr || value == nullptr || len == nullptr) {
+        return ERR_NULL;
+    }
     return GetParamUint64Values(*record, name, value, *len);
 }
 
 int OH_HiSysEvent_GetParamDoubleValues(const HiSysEventRecordC* record, const char* name, double** value, size_t* len)
 {
+    if (record == nullptr || name == nullptr || value == nullptr || len == nullptr) {
+        return ERR_NULL;
+    }
     return GetParamDoubleValues(*record, name, value, *len);
 }
 
 int OH_HiSysEvent_GetParamStringValues(const HiSysEventRecordC* record, const char* name, char*** value, size_t* len)
 {
+    if (record == nullptr || name == nullptr || value == nullptr || len == nullptr) {
+        return ERR_NULL;
+    }
     return GetParamStringValues(*record, name, value, *len);
 }
 #ifdef __cplusplus

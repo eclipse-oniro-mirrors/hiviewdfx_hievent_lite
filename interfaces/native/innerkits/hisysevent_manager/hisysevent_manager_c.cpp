@@ -57,7 +57,8 @@ int HiSysEventQuery(const HiSysEventQueryArg& arg, HiSysEventQueryRule rules[], 
     }
     std::vector<QueryRuleCls> queryRules;
     for (size_t i = 0; i < ruleSize; ++i) {
-        if (strlen(rules[i].domain) == 0 || rules[i].eventListSize == 0) {
+        if (strlen(rules[i].domain) == 0 || rules[i].eventListSize == 0 ||
+            rules[i].eventListSize > MAX_NUMBER_OF_EVENT_LIST) {
             return ERR_QUERY_RULE_INVALID;
         }
         std::vector<std::string> eventList;

@@ -84,7 +84,7 @@ void HiSysEventRecordConvertor::DeleteRecords(HiSysEventRecordC** records, size_
         DeleteRecord(realRs[i]);
     }
     delete[] realRs;
-    realRs = nullptr;
+    *records = nullptr;
 }
 
 int HiSysEventRecordConvertor::ConvertRecord(const HiSysEventRecordCls& recordObj, HiSysEventRecordC& recordStruct)

@@ -1171,16 +1171,21 @@ HWTEST_F(HiSysEventNativeTest, TestHiSysEventManagerTooManyConcurrentQueries, Te
     struct OHOS::HiviewDFX::QueryArg args(defaultTimeStap, defaultTimeStap, queryCount);
     std::vector<OHOS::HiviewDFX::QueryRule> queryRules;
     int threadCount = 5;
-    auto ret = OHOS::HiviewDFX::IPC_CALL_SUCCEED;
+    std::vector<int32_t> rets(threadCount, OHOS::HiviewDFX::IPC_CALL_SUCCEED);
+    std::vector<std::thread> threads;
     for (int i = 0; i < threadCount; i++) {
-        std::thread t([&ret, &args, &queryRules, &querier] () {
-            ret = OHOS::HiviewDFX::HiSysEventManager::Query(args, queryRules, querier);
+        threads.emplace_back([&rets, i, &args, &queryRules, &querier] () {
+            rets[i] = OHOS::HiviewDFX::HiSysEventManager::Query(args, queryRules, querier);
         });
+    }
+    for (auto& t : threads) {
         t.join();
     }
-    ASSERT_TRUE((ret == OHOS::HiviewDFX::ERR_TOO_MANY_CONCURRENT_QUERIES) ||
-        (ret == OHOS::HiviewDFX::ERR_QUERY_TOO_FREQUENTLY) ||
-        (ret == OHOS::HiviewDFX::IPC_CALL_SUCCEED));
+    for (auto ret : rets) {
+        ASSERT_TRUE((ret == OHOS::HiviewDFX::ERR_TOO_MANY_CONCURRENT_QUERIES) ||
+            (ret == OHOS::HiviewDFX::ERR_QUERY_TOO_FREQUENTLY) ||
+            (ret == OHOS::HiviewDFX::IPC_CALL_SUCCEED));
+    }
 }
 
 /**
