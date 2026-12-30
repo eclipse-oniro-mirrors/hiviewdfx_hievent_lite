@@ -298,3 +298,23 @@ HWTEST_F(HiSysEventDelayTest, HiSysEventDelayTest017, TestSize.Level1)
     WriteStringWithLength("HiSysEventDelayTest017", "Write a sysevent with a string param whose length is 4096",
         4096);
 }
+
+/**
+ * @tc.name: HiSysEventDelayTest018
+ * @tc.desc: Write sysevents with an invalid param key
+ * @tc.type: FUNC
+ * @tc.require: issueI8QSH0
+ */
+HWTEST_F(HiSysEventDelayTest, HiSysEventDelayTest018, TestSize.Level1)
+{
+    /**
+     * @tc.steps: step1. write events of int, string and double types with an invalid key.
+     * @tc.expected: the param validity branch is false and a warning code is returned.
+     */
+    int ret = HiSysEventWrite(TEST_DOMAIN, "BAD_KEY_DELAY_INT", HiSysEvent::EventType::FAULT, "_key", 100);
+    ASSERT_GT(ret, 0);
+    ret = HiSysEventWrite(TEST_DOMAIN, "BAD_KEY_DELAY_STR", HiSysEvent::EventType::FAULT, "_key", "value");
+    ASSERT_GT(ret, 0);
+    ret = HiSysEventWrite(TEST_DOMAIN, "BAD_KEY_DELAY_DBL", HiSysEvent::EventType::FAULT, "_key", 1.5);
+    ASSERT_GT(ret, 0);
+}

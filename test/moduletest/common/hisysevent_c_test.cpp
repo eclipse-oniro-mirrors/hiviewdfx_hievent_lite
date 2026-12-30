@@ -692,3 +692,85 @@ HWTEST_F(HiSysEventCTest, HiSysEventCTest013, TestSize.Level3)
         }
     }
 }
+
+/**
+ * @tc.name: HiSysEventCTest014
+ * @tc.desc: Test writing params of every type with invalid param names.
+ * @tc.type: FUNC
+ * @tc.require: issueI8QSH0
+ */
+HWTEST_F(HiSysEventCTest, HiSysEventCTest014, TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. create params of every type with invalid names.
+     * @tc.steps: step2. write event.
+     * @tc.steps: step3. check the result of writing.
+     */
+    bool boolArr[] = { true, false };
+    int32_t int32Arr[] = { -100, 200 };
+    float fArr[] = { 1.1, 2.2 };
+    char strArr0[] = "abc";
+    char strArr1[] = "def";
+    char* strs[] = { strArr0, strArr1 };
+    HiSysEventParam params[] = {
+        { .name = "_key_bool", .t = HISYSEVENT_BOOL, .v = { .b = true }, .arraySize = 0 },
+        { .name = "_key_int8", .t = HISYSEVENT_INT8, .v = { .i8 = -1 }, .arraySize = 0 },
+        { .name = "_key_uint8", .t = HISYSEVENT_UINT8, .v = { .ui8 = 1 }, .arraySize = 0 },
+        { .name = "_key_int16", .t = HISYSEVENT_INT16, .v = { .i16 = -100 }, .arraySize = 0 },
+        { .name = "_key_uint16", .t = HISYSEVENT_UINT16, .v = { .ui16 = 100 }, .arraySize = 0 },
+        { .name = "_key_int32", .t = HISYSEVENT_INT32, .v = { .i32 = -200 }, .arraySize = 0 },
+        { .name = "_key_uint32", .t = HISYSEVENT_UINT32, .v = { .ui32 = 200 }, .arraySize = 0 },
+        { .name = "_key_int64", .t = HISYSEVENT_INT64, .v = { .i64 = -300 }, .arraySize = 0 },
+        { .name = "_key_uint64", .t = HISYSEVENT_UINT64, .v = { .ui64 = 300 }, .arraySize = 0 },
+        { .name = "_key_float", .t = HISYSEVENT_FLOAT, .v = { .f = 1.1 }, .arraySize = 0 },
+        { .name = "_key_double", .t = HISYSEVENT_DOUBLE, .v = { .d = 2.2 }, .arraySize = 0 },
+        { .name = "_key_string", .t = HISYSEVENT_STRING, .v = { .s = "abc" }, .arraySize = 0 },
+        { .name = "_key_bool_arr", .t = HISYSEVENT_BOOL_ARRAY, .v = { .array = boolArr }, .arraySize = 2 },
+        { .name = "_key_int32_arr", .t = HISYSEVENT_INT32_ARRAY, .v = { .array = int32Arr }, .arraySize = 2 },
+        { .name = "_key_float_arr", .t = HISYSEVENT_FLOAT_ARRAY, .v = { .array = fArr }, .arraySize = 2 },
+        { .name = "_key_str_arr", .t = HISYSEVENT_STRING_ARRAY, .v = { .array = strs }, .arraySize = 2 },
+    };
+    size_t len = sizeof(params) / sizeof(params[0]);
+    int res = OH_HiSysEvent_Write(TEST_DOMAIN, "INVALID_PARAM_NAMES", HISYSEVENT_BEHAVIOR, params, len);
+    ASSERT_GT(res, 0);
+}
+
+/**
+ * @tc.name: HiSysEventCTest015
+ * @tc.desc: Test writing array params of every type with invalid names.
+ * @tc.type: FUNC
+ * @tc.require: issueI8QSH0
+ */
+HWTEST_F(HiSysEventCTest, HiSysEventCTest015, TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. create array params of the remaining types with invalid names.
+     * @tc.steps: step2. write event.
+     * @tc.steps: step3. check the result of writing.
+     */
+    char c1[] = "abc";
+    char c2[] = "def";
+    char* strs[] = { c1, c2 };
+    int8_t int8Arr[] = { -1, 1 };
+    uint8_t uint8Arr[] = { 1, 2 };
+    int16_t int16Arr[] = { -100, 100 };
+    uint16_t uint16Arr[] = { 100, 200 };
+    uint32_t uint32Arr[] = { 200, 300 };
+    int64_t int64Arr[] = { -300, 300 };
+    uint64_t uint64Arr[] = { 300, 400 };
+    double dArr[] = { 2.2, 3.3 };
+    HiSysEventParam params[] = {
+        { .name = "_key_int8_arr", .t = HISYSEVENT_INT8_ARRAY, .v = { .array = int8Arr }, .arraySize = 2 },
+        { .name = "_key_uint8_arr", .t = HISYSEVENT_UINT8_ARRAY, .v = { .array = uint8Arr }, .arraySize = 2 },
+        { .name = "_key_int16_arr", .t = HISYSEVENT_INT16_ARRAY, .v = { .array = int16Arr }, .arraySize = 2 },
+        { .name = "_key_uint16_arr", .t = HISYSEVENT_UINT16_ARRAY, .v = { .array = uint16Arr }, .arraySize = 2 },
+        { .name = "_key_uint32_arr", .t = HISYSEVENT_UINT32_ARRAY, .v = { .array = uint32Arr }, .arraySize = 2 },
+        { .name = "_key_int64_arr", .t = HISYSEVENT_INT64_ARRAY, .v = { .array = int64Arr }, .arraySize = 2 },
+        { .name = "_key_uint64_arr", .t = HISYSEVENT_UINT64_ARRAY, .v = { .array = uint64Arr }, .arraySize = 2 },
+        { .name = "_key_double_arr", .t = HISYSEVENT_DOUBLE_ARRAY, .v = { .array = dArr }, .arraySize = 2 },
+        { .name = "_key_str_arr2", .t = HISYSEVENT_STRING_ARRAY, .v = { .array = strs }, .arraySize = 2 },
+    };
+    size_t len = sizeof(params) / sizeof(params[0]);
+    int res = OH_HiSysEvent_Write(TEST_DOMAIN, "INVALID_ARRAY_PARAM_NAMES", HISYSEVENT_BEHAVIOR, params, len);
+    ASSERT_GT(res, 0);
+}

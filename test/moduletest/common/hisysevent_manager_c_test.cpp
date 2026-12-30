@@ -1297,3 +1297,53 @@ HWTEST_F(HiSysEventManagerCTest, HiSysEventMgrCWatchTest003, TestSize.Level0)
     ASSERT_EQ(ret, IPC_CALL_SUCCEED);
     HILOG_INFO(LOG_CORE, "HiSysEventMgrCWatchTest003 end");
 }
+
+/**
+ * @tc.name: HiSysEventMgrCRecordErrorPaths001
+ * @tc.desc: Test reading record params through the C API with error paths
+ * @tc.type: FUNC
+ * @tc.require: issueI8QSH0
+ */
+HWTEST_F(HiSysEventManagerCTest, HiSysEventMgrCRecordErrorPaths001, TestSize.Level3)
+{
+    /**
+     * @tc.steps: step1. read params with a record whose json string is null.
+     * @tc.steps: step2. read params with a null name, a missing key and a mismatched type.
+     * @tc.expected: every error path of the C record getters returns an error code.
+     */
+    HiSysEventRecord nullJsonRecord = {};
+    int64_t i64 = 0;
+    uint64_t u64 = 0;
+    double dbl = 0.0;
+    char* str = nullptr;
+    int64_t* i64s = nullptr;
+    uint64_t* u64s = nullptr;
+    double* dbls = nullptr;
+    char** strs = nullptr;
+    char** names = nullptr;
+    size_t len = 0;
+    ASSERT_EQ(OH_HiSysEvent_GetParamInt64Value(&nullJsonRecord, "key", &i64), ERR_NULL);
+    ASSERT_EQ(OH_HiSysEvent_GetParamUint64Value(&nullJsonRecord, "key", &u64), ERR_NULL);
+    ASSERT_EQ(OH_HiSysEvent_GetParamDoubleValue(&nullJsonRecord, "key", &dbl), ERR_NULL);
+    ASSERT_EQ(OH_HiSysEvent_GetParamStringValue(&nullJsonRecord, "key", &str), ERR_NULL);
+    ASSERT_EQ(OH_HiSysEvent_GetParamInt64Values(&nullJsonRecord, "key", &i64s, &len), ERR_NULL);
+    ASSERT_EQ(OH_HiSysEvent_GetParamUint64Values(&nullJsonRecord, "key", &u64s, &len), ERR_NULL);
+    ASSERT_EQ(OH_HiSysEvent_GetParamDoubleValues(&nullJsonRecord, "key", &dbls, &len), ERR_NULL);
+    ASSERT_EQ(OH_HiSysEvent_GetParamStringValues(&nullJsonRecord, "key", &strs, &len), ERR_NULL);
+    OH_HiSysEvent_GetParamNames(&nullJsonRecord, &names, &len);
+
+    HiSysEventRecord record = {};
+    record.jsonStr = const_cast<char*>("{\"int_param\":100,\"str_param\":\"abc\",\"empty_arr\":[]}");
+    ASSERT_EQ(OH_HiSysEvent_GetParamInt64Value(&record, nullptr, &i64), ERR_NULL);
+    ASSERT_EQ(OH_HiSysEvent_GetParamStringValue(&record, nullptr, &str), ERR_NULL);
+    ASSERT_EQ(OH_HiSysEvent_GetParamInt64Values(&record, nullptr, &i64s, &len), ERR_NULL);
+    ASSERT_NE(OH_HiSysEvent_GetParamInt64Value(&record, "no_such_param", &i64), 0);
+    ASSERT_NE(OH_HiSysEvent_GetParamStringValue(&record, "no_such_param", &str), 0);
+    ASSERT_NE(OH_HiSysEvent_GetParamInt64Value(&record, "str_param", &i64), 0);
+    ASSERT_EQ(OH_HiSysEvent_GetParamStringValue(&record, "int_param", &str), 0); // numeric to string
+    ASSERT_NE(OH_HiSysEvent_GetParamInt64Values(&record, "int_param", &i64s, &len), 0);
+    ASSERT_EQ(OH_HiSysEvent_GetParamInt64Value(&record, "int_param", &i64), 0);
+    ASSERT_EQ(OH_HiSysEvent_GetParamStringValue(&record, "str_param", &str), 0);
+    ASSERT_EQ(OH_HiSysEvent_GetParamInt64Values(&record, "empty_arr", &i64s, &len), 0);
+    OH_HiSysEvent_GetParamNames(&record, &names, &len);
+}

@@ -602,3 +602,23 @@ HWTEST_F(HiSysEventWroteResultCheckTest, HiSysEventWroteResultCheckTest023, Test
     });
     WriteAndWatchEvent(watcher, val);
 }
+
+/**
+ * @tc.name: HiSysEventWroteResultCheckTestBadKey001
+ * @tc.desc: Write sysevents with an invalid param key
+ * @tc.type: FUNC
+ * @tc.require: issueI8QSH0
+ */
+HWTEST_F(HiSysEventWroteResultCheckTest, HiSysEventWroteResultCheckTestBadKey001, TestSize.Level1)
+{
+    /**
+     * @tc.steps: step1. write events of int, string and bool types with an invalid key.
+     * @tc.expected: the param validity branch is false and a warning code is returned.
+     */
+    int ret = HiSysEventWrite(DOMAIN, "BAD_KEY_WROTE_INT", HiSysEvent::EventType::BEHAVIOR, "_key", 100);
+    ASSERT_GT(ret, 0);
+    ret = HiSysEventWrite(DOMAIN, "BAD_KEY_WROTE_STR", HiSysEvent::EventType::BEHAVIOR, "_key", "value");
+    ASSERT_GT(ret, 0);
+    ret = HiSysEventWrite(DOMAIN, "BAD_KEY_WROTE_BOOL", HiSysEvent::EventType::BEHAVIOR, "_key", true);
+    ASSERT_GT(ret, 0);
+}

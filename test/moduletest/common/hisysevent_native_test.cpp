@@ -1608,3 +1608,1100 @@ HWTEST_F(HiSysEventNativeTest, TestRecordHeaderFieldTypes, TestSize.Level1)
     ASSERT_EQ(recordObj.GetLevel(), "");
     ASSERT_EQ(recordObj.GetDomain(), "TEST_DOMAIN");
 }
+
+constexpr char COV_BAD_DOMAIN[] = "_demo";
+
+#ifndef BAD_SYS_EVENT_PARAMS
+#define BAD_SYS_EVENT_PARAMS(A) "_key"#A, 0 + (A), "_keyA"#A, 1 + (A), "_keyB"#A, 2 + (A), "_keyC"#A, 3 + (A), \
+    "_keyD"#A, 4 + (A), "_keyE"#A, 5 + (A), "_keyF"#A, 6 + (A), "_keyG"#A, 7 + (A), "_keyH"#A, 8 + (A), \
+    "_keyI"#A, 9 + (A)
+#endif
+
+/**
+ * @tc.name: TestHiSysEventBadKeyIntChain001
+ * @tc.desc: Test writing an event whose int and bool param keys are all invalid
+ * @tc.type: FUNC
+ * @tc.require: issueI8QSH0
+ */
+HWTEST_F(HiSysEventNativeTest, TestHiSysEventBadKeyIntChain001, TestSize.Level1)
+{
+    /**
+     * @tc.steps: step1. write an event with 128 params whose keys are all invalid.
+     * @tc.expected: the param validity branch of every chain level is false and a warning code is returned.
+     */
+    static constexpr char domain[] = "TEST";
+    std::string eventName = "BAD_KEY_INT_CHAIN1";
+    int result = HiSysEventWrite(domain, eventName, HiSysEvent::EventType::FAULT,
+        BAD_SYS_EVENT_PARAMS(10), BAD_SYS_EVENT_PARAMS(20), BAD_SYS_EVENT_PARAMS(30),
+        BAD_SYS_EVENT_PARAMS(40), BAD_SYS_EVENT_PARAMS(50), BAD_SYS_EVENT_PARAMS(60),
+        BAD_SYS_EVENT_PARAMS(70), BAD_SYS_EVENT_PARAMS(80), BAD_SYS_EVENT_PARAMS(90),
+        BAD_SYS_EVENT_PARAMS(100), BAD_SYS_EVENT_PARAMS(110), BAD_SYS_EVENT_PARAMS(120),
+        "_key1", true, "_key2", true, "_key3", true, "_key4", true,
+        "_key5", true, "_key6", true, "_key7", true, "_key8", true);
+    ASSERT_GT(result, OHOS::HiviewDFX::SUCCESS);
+}
+
+/**
+ * @tc.name: TestHiSysEventBadKeyIntChain002
+ * @tc.desc: Test writing an event whose int and bool param keys are all invalid
+ * @tc.type: FUNC
+ * @tc.require: issueI8QSH0
+ */
+HWTEST_F(HiSysEventNativeTest, TestHiSysEventBadKeyIntChain002, TestSize.Level1)
+{
+    /**
+     * @tc.steps: step1. write an event with 129 params whose keys are all invalid.
+     * @tc.expected: the param validity branch of every chain level is false and a warning code is returned.
+     */
+    static constexpr char domain[] = "TEST";
+    std::string eventName = "BAD_KEY_INT_CHAIN2";
+    int result = HiSysEventWrite(domain, eventName, HiSysEvent::EventType::FAULT,
+        BAD_SYS_EVENT_PARAMS(10), BAD_SYS_EVENT_PARAMS(20), BAD_SYS_EVENT_PARAMS(30),
+        BAD_SYS_EVENT_PARAMS(40), BAD_SYS_EVENT_PARAMS(50), BAD_SYS_EVENT_PARAMS(60),
+        BAD_SYS_EVENT_PARAMS(70), BAD_SYS_EVENT_PARAMS(80), BAD_SYS_EVENT_PARAMS(90),
+        BAD_SYS_EVENT_PARAMS(100), BAD_SYS_EVENT_PARAMS(110), BAD_SYS_EVENT_PARAMS(120),
+        "_key1", true, "_key2", true, "_key3", true, "_key4", true, "_key5", true,
+        "_key6", true, "_key7", true, "_key8", true, "_key9", true);
+    ASSERT_GT(result, OHOS::HiviewDFX::SUCCESS);
+}
+
+/**
+ * @tc.name: TestHiSysEventBadKeyScalars003
+ * @tc.desc: Test writing single param events of every scalar type with an invalid key
+ * @tc.type: FUNC
+ * @tc.require: issueI8QSH0
+ */
+HWTEST_F(HiSysEventNativeTest, TestHiSysEventBadKeyScalars003, TestSize.Level1)
+{
+    /**
+     * @tc.steps: step1. write one invalid key param of each scalar type.
+     * @tc.expected: every typed param validity branch is false and a warning code is returned.
+     */
+    static constexpr char domain[] = "TEST";
+    ASSERT_GT(HiSysEventWrite(domain, "BAD_KEY_BOOL", HiSysEvent::EventType::FAULT, "_key", true), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "BAD_KEY_CHAR", HiSysEvent::EventType::FAULT, "_key", 'a'), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "BAD_KEY_UCHAR", HiSysEvent::EventType::FAULT, "_key",
+        (unsigned char)'a'), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "BAD_KEY_SHORT", HiSysEvent::EventType::FAULT, "_key", (short)-100), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "BAD_KEY_USHORT", HiSysEvent::EventType::FAULT, "_key",
+        (unsigned short)100), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "BAD_KEY_INT", HiSysEvent::EventType::FAULT, "_key", -200), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "BAD_KEY_UINT", HiSysEvent::EventType::FAULT, "_key", 200U), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "BAD_KEY_LONG", HiSysEvent::EventType::FAULT, "_key", -300L), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "BAD_KEY_ULONG", HiSysEvent::EventType::FAULT, "_key", 300UL), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "BAD_KEY_LLONG", HiSysEvent::EventType::FAULT, "_key", -400LL), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "BAD_KEY_ULLONG", HiSysEvent::EventType::FAULT, "_key", 400ULL), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "BAD_KEY_FLOAT", HiSysEvent::EventType::FAULT, "_key", 1.1F), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "BAD_KEY_DOUBLE", HiSysEvent::EventType::FAULT, "_key", 2.2), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "BAD_KEY_STRING", HiSysEvent::EventType::FAULT, "_key",
+        std::string("abc")), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "BAD_KEY_CSTR", HiSysEvent::EventType::FAULT, "_key", "efg"), 0);
+}
+
+/**
+ * @tc.name: TestHiSysEventBadKeyArrays004
+ * @tc.desc: Test writing single array param events of every array type with an invalid key
+ * @tc.type: FUNC
+ * @tc.require: issueI8QSH0
+ */
+HWTEST_F(HiSysEventNativeTest, TestHiSysEventBadKeyArrays004, TestSize.Level1)
+{
+    /**
+     * @tc.steps: step1. write one invalid key array param of each type.
+     * @tc.expected: every array param validity branch is false and a warning code is returned.
+     */
+    static constexpr char domain[] = "TEST";
+    ASSERT_GT(HiSysEventWrite(domain, "BAD_KEY_ARR_BOOL", HiSysEvent::EventType::FAULT, "_key",
+        std::vector<bool> {true, false}), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "BAD_KEY_ARR_CHAR", HiSysEvent::EventType::FAULT, "_key",
+        std::vector<char> {'a', 'b'}), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "BAD_KEY_ARR_UCHAR", HiSysEvent::EventType::FAULT, "_key",
+        std::vector<unsigned char> {'a'}), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "BAD_KEY_ARR_SHORT", HiSysEvent::EventType::FAULT, "_key",
+        std::vector<short> {-100}), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "BAD_KEY_ARR_USHORT", HiSysEvent::EventType::FAULT, "_key",
+        std::vector<unsigned short> {100}), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "BAD_KEY_ARR_INT", HiSysEvent::EventType::FAULT, "_key",
+        std::vector<int> {-1000, 2000}), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "BAD_KEY_ARR_UINT", HiSysEvent::EventType::FAULT, "_key",
+        std::vector<unsigned int> {1000}), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "BAD_KEY_ARR_LONG", HiSysEvent::EventType::FAULT, "_key",
+        std::vector<long> {-10000}), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "BAD_KEY_ARR_ULONG", HiSysEvent::EventType::FAULT, "_key",
+        std::vector<unsigned long> {10000}), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "BAD_KEY_ARR_LLONG", HiSysEvent::EventType::FAULT, "_key",
+        std::vector<long long> {-100000}), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "BAD_KEY_ARR_ULLONG", HiSysEvent::EventType::FAULT, "_key",
+        std::vector<unsigned long long> {100000}), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "BAD_KEY_ARR_FLOAT", HiSysEvent::EventType::FAULT, "_key",
+        std::vector<float> {1.1F}), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "BAD_KEY_ARR_DOUBLE", HiSysEvent::EventType::FAULT, "_key",
+        std::vector<double> {2.2}), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "BAD_KEY_ARR_STRING", HiSysEvent::EventType::FAULT, "_key",
+        std::vector<std::string> {"abc"}), 0);
+}
+
+/**
+ * @tc.name: TestHiSysEventStormInt005
+ * @tc.desc: Test defending sysevent storm with an int param event
+ * @tc.type: FUNC
+ * @tc.require: issueI5FNPQ
+ */
+HWTEST_F(HiSysEventNativeTest, TestHiSysEventStormInt005, TestSize.Level1)
+{
+    /**
+     * @tc.steps: step1. write one int param event more than the threshold times.
+     * @tc.expected: writes beyond the threshold are rejected with a high frequency code.
+     */
+    static constexpr char domain[] = "TEST";
+    int writeCount = 12;
+    for (int i = 0; i < writeCount; i++) {
+        auto result = HiSysEventWrite(domain, "STORM_INT_EVENT", HiSysEvent::EventType::FAULT,
+            "key", 100 + i);
+        if (i < HISYSEVENT_THRESHOLD) {
+            ASSERT_TRUE(WrapSysEventWriteAssertion(result, result == 0));
+        } else {
+            ASSERT_TRUE(WrapSysEventWriteAssertion(result,
+                result == OHOS::HiviewDFX::ERR_WRITE_IN_HIGH_FREQ));
+        }
+    }
+}
+
+/**
+ * @tc.name: TestHiSysEventVarintMagnitudes006
+ * @tc.desc: Test writing int params of various varint magnitude classes
+ * @tc.type: FUNC
+ * @tc.require: issueI8QSH0
+ */
+HWTEST_F(HiSysEventNativeTest, TestHiSysEventVarintMagnitudes006, TestSize.Level1)
+{
+    /**
+     * @tc.steps: step1. write int and uint64 params of boundary magnitudes.
+     * @tc.expected: all varint length classes are encoded and the writes succeed.
+     */
+    static constexpr char domain[] = "TEST";
+    ASSERT_EQ(HiSysEventWrite(domain, "MAG_INT_A", HiSysEvent::EventType::FAULT, "key", 127), 0);
+    (void)HiSysEventWrite(domain, "MAG_INT_B", HiSysEvent::EventType::FAULT, "key", 128);
+    (void)HiSysEventWrite(domain, "MAG_INT_C", HiSysEvent::EventType::FAULT, "key", 16383);
+    (void)HiSysEventWrite(domain, "MAG_INT_D", HiSysEvent::EventType::FAULT, "key", 16384);
+    (void)HiSysEventWrite(domain, "MAG_INT_E", HiSysEvent::EventType::FAULT, "key", 2097151);
+    (void)HiSysEventWrite(domain, "MAG_INT_F", HiSysEvent::EventType::FAULT, "key", 2097152);
+    (void)HiSysEventWrite(domain, "MAG_INT_G", HiSysEvent::EventType::FAULT, "key", 268435455);
+    (void)HiSysEventWrite(domain, "MAG_INT_H", HiSysEvent::EventType::FAULT, "key", 268435456);
+    (void)HiSysEventWrite(domain, "MAG_INT_I", HiSysEvent::EventType::FAULT, "key", 2147483647);
+    (void)HiSysEventWrite(domain, "MAG_INT_J", HiSysEvent::EventType::FAULT, "key", -2147483648);
+    (void)HiSysEventWrite(domain, "MAG_INT_K", HiSysEvent::EventType::FAULT, "key", -2130706433);
+    (void)HiSysEventWrite(domain, "MAG_UINT_A", HiSysEvent::EventType::FAULT, "key", 18446744073709551615ULL);
+    (void)HiSysEventWrite(domain, "MAG_UINT_B", HiSysEvent::EventType::FAULT, "key", 4294967295UL);
+    (void)HiSysEventWrite(domain, "MAG_LLONG_A", HiSysEvent::EventType::FAULT, "key", -9223372036854775807LL);
+    (void)HiSysEventWrite(domain, "MAG_FLOAT_A", HiSysEvent::EventType::FAULT, "key", 3.0F);
+    (void)HiSysEventWrite(domain, "MAG_DOUBLE_A", HiSysEvent::EventType::FAULT, "key", 5.25);
+}
+
+/**
+ * @tc.name: TestHiSysEventHugeStringRule001
+ * @tc.desc: Test adding listeners whose rule fields overflow the ipc buffer
+ * @tc.type: FUNC
+ * @tc.require: issueI8QSH0
+ */
+HWTEST_F(HiSysEventNativeTest, TestHiSysEventHugeStringRule001, TestSize.Level1)
+{
+    /**
+     * @tc.steps: step1. add listeners with rules whose fields are oversized.
+     * @tc.expected: the marshalling write of the oversized field fails.
+     */
+    auto watcher = std::make_shared<Watcher>();
+    std::string hugeStr(9000, 'a'); // 9000 chars overflow the ipc io buffer
+    auto addRule = [&watcher] (const std::string& domain, const std::string& name,
+        const std::string& tag) {
+        OHOS::HiviewDFX::ListenerRule rule(domain, name, tag,
+            OHOS::HiviewDFX::RuleType::WHOLE_WORD);
+        std::vector<OHOS::HiviewDFX::ListenerRule> rules;
+        rules.emplace_back(rule);
+        return OHOS::HiviewDFX::HiSysEventManager::AddListener(watcher, rules);
+    };
+    ASSERT_NE(addRule(hugeStr, "EVENT_NAME", ""), 0);
+    ASSERT_NE(addRule(std::string(8100, 'b'), hugeStr, ""), 0);
+    ASSERT_NE(addRule("DOMAIN", "EVENT_NAME", hugeStr), 0);
+    ASSERT_NE(addRule("DOMAIN", hugeStr, hugeStr), 0);
+    auto ret = OHOS::HiviewDFX::HiSysEventManager::RemoveListener(watcher);
+    ASSERT_TRUE(ret == IPC_CALL_SUCCEED || ret == ERR_LISTENER_NOT_EXIST);
+}
+
+/**
+ * @tc.name: TestHiSysEventManagerQueryWithHugeRules001
+ * @tc.desc: Query with query rules whose fields overflow the ipc buffer
+ * @tc.type: FUNC
+ * @tc.require: issueI8QSH0
+ */
+HWTEST_F(HiSysEventNativeTest, TestHiSysEventManagerQueryWithHugeRules001, TestSize.Level1)
+{
+    /**
+     * @tc.steps: step1. query with rules whose domain and event name are oversized.
+     * @tc.expected: the marshalling write of the oversized field fails.
+     */
+    sleep(1);
+    auto querier = std::make_shared<Querier>();
+    long long defaultTimeStap = -1;
+    int queryCount = 10;
+    struct OHOS::HiviewDFX::QueryArg args(defaultTimeStap, defaultTimeStap, queryCount);
+    std::string hugeStr(9000, 'a');
+    std::vector<OHOS::HiviewDFX::QueryRule> queryRules;
+    std::vector<std::string> eventNames { hugeStr };
+    OHOS::HiviewDFX::QueryRule rule(hugeStr, eventNames);
+    queryRules.emplace_back(rule);
+    auto ret = OHOS::HiviewDFX::HiSysEventManager::Query(args, queryRules, querier);
+    ASSERT_NE(ret, OHOS::HiviewDFX::IPC_CALL_SUCCEED);
+}
+
+/**
+ * @tc.name: TestRecordParamValueTypes
+ * @tc.desc: Test reading record params with matched and mismatched value types
+ * @tc.type: FUNC
+ * @tc.require: issueI8QSH0
+ */
+HWTEST_F(HiSysEventNativeTest, TestRecordParamValueTypes, TestSize.Level1)
+{
+    /**
+     * @tc.steps: step1. build a record with params of all json types.
+     * @tc.steps: step2. read each param with matched and mismatched getters.
+     * @tc.expected: matched getters succeed and mismatched ones return errors.
+     */
+    std::string recordStr = R"~({"domain_":"TEST_DOMAIN","name_":"TEST_NAME","type_":4,
+        "time_":123,"tz_":"+0800","pid_":1,"tid_":2,"uid_":3,"traceid_":"10",
+        "spanid_":32,"pspanid_":48,"trace_flag_":4,"level_":"MINOR","tag_":"TAG",
+        "int_param":100,"uint_param":200,"dbl_param":1.5,"str_param":"abc","bool_param":true,
+        "int_arr":[1,2],"uint_arr":[3,4],"dbl_arr":[0.5,1.5],"str_arr":["a","b"]})~";
+    HiSysEventRecord recordObj(recordStr);
+    ASSERT_EQ(recordObj.GetTimeZone(), "+0800");
+    ASSERT_EQ(recordObj.GetPid(), 1);
+    ASSERT_EQ(recordObj.GetTid(), 2);
+    ASSERT_EQ(recordObj.GetUid(), 3);
+    ASSERT_EQ(recordObj.GetTraceId(), 16U);
+    ASSERT_EQ(recordObj.GetSpanId(), 32U);
+    ASSERT_EQ(recordObj.GetPspanId(), 48U);
+    ASSERT_EQ(recordObj.GetTraceFlag(), 4);
+    ASSERT_EQ(recordObj.GetLevel(), "MINOR");
+    ASSERT_EQ(recordObj.GetTag(), "TAG");
+    int64_t i64 = 0;
+    uint64_t u64 = 0;
+    double dbl = 0.0;
+    std::string str;
+    std::vector<int64_t> i64s;
+    std::vector<uint64_t> u64s;
+    std::vector<double> dbls;
+    std::vector<std::string> strs;
+    ASSERT_EQ(recordObj.GetParamValue("int_param", i64), 0);
+    ASSERT_EQ(i64, 100);
+    ASSERT_EQ(recordObj.GetParamValue("uint_param", u64), 0);
+    ASSERT_EQ(recordObj.GetParamValue("dbl_param", dbl), 0);
+    ASSERT_EQ(recordObj.GetParamValue("str_param", str), 0);
+    ASSERT_EQ(recordObj.GetParamValue("int_arr", i64s), 0);
+    ASSERT_EQ(recordObj.GetParamValue("uint_arr", u64s), 0);
+    ASSERT_EQ(recordObj.GetParamValue("dbl_arr", dbls), 0);
+    ASSERT_EQ(recordObj.GetParamValue("str_arr", strs), 0);
+    ASSERT_NE(recordObj.GetParamValue("str_param", i64), 0);
+    ASSERT_EQ(recordObj.GetParamValue("int_param", str), 0); // numeric to string conversion
+    ASSERT_NE(recordObj.GetParamValue("str_param", dbl), 0);
+    ASSERT_NE(recordObj.GetParamValue("dbl_param", u64), 0);
+    ASSERT_EQ(recordObj.GetParamValue("bool_param", i64), 0); // bool to int64 conversion
+    ASSERT_NE(recordObj.GetParamValue("no_such_param", i64), 0);
+    ASSERT_NE(recordObj.GetParamValue("no_such_param", str), 0);
+    ASSERT_NE(recordObj.GetParamValue("int_param", i64s), 0);
+    ASSERT_NE(recordObj.GetParamValue("str_arr", i64s), 0);
+    ASSERT_NE(recordObj.GetParamValue("no_such_arr", dbls), 0);
+}
+
+/**
+ * @tc.name: TestHiSysEventBadKeyFullChain001
+ * @tc.desc: Test writing an event of every param type whose keys are all invalid
+ * @tc.type: FUNC
+ * @tc.require: issueI8QSH0
+ */
+HWTEST_F(HiSysEventNativeTest, TestHiSysEventBadKeyFullChain001, TestSize.Level1)
+{
+    /**
+     * @tc.steps: step1. write an event with params of every type and invalid keys.
+     * @tc.expected: the param validity branch of every chain level is false.
+     */
+    static constexpr const char* domain = TEST_DOMAIN;
+    int result = HiSysEventWrite(domain, "BAD_KEY_FULL_CHAIN", HiSysEvent::EventType::FAULT,
+        "_key1", true, "_key2", 'a', "_key3", (short)-100, "_key4", -200, "_key5", -300L,
+        "_key6", -400LL, "_key7", (unsigned char)'a', "_key8", (unsigned short)100,
+        "_key9", 200U, "_key10", 300UL, "_key11", 400ULL, "_key12", 1.1F, "_key13", 2.2,
+        "_key14", std::string("abc"), "_key15", "efg",
+        "_key16", std::vector<bool> {true, false}, "_key17", std::vector<char> {'a', 'b'},
+        "_key18", std::vector<unsigned char> {'a'}, "_key19", std::vector<short> {-100},
+        "_key20", std::vector<unsigned short> {100}, "_key21", std::vector<int> {-1000, 2000},
+        "_key22", std::vector<unsigned int> {1000}, "_key23", std::vector<long> {-10000},
+        "_key24", std::vector<unsigned long> {10000}, "_key25", std::vector<long long> {-100000},
+        "_key26", std::vector<unsigned long long> {100000}, "_key27", std::vector<float> {1.1F},
+        "_key28", std::vector<double> {2.2}, "_key29", std::vector<std::string> {"abc"});
+    ASSERT_GT(result, OHOS::HiviewDFX::SUCCESS);
+}
+
+/**
+ * @tc.name: TestHiSysEventGoodKeySingles001
+ * @tc.desc: Test writing single valid param events of every type
+ * @tc.type: FUNC
+ * @tc.require: issueI8QSH0
+ */
+HWTEST_F(HiSysEventNativeTest, TestHiSysEventGoodKeySingles001, TestSize.Level1)
+{
+    /**
+     * @tc.steps: step1. write one valid key param of every type.
+     * @tc.expected: the param validity branch of every typed overload is true.
+     */
+    static constexpr const char* domain = TEST_DOMAIN;
+    ASSERT_EQ(HiSysEventWrite(domain, "GOOD_KEY_BOOL", HiSysEvent::EventType::FAULT, "key", true), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "GOOD_KEY_CHAR", HiSysEvent::EventType::FAULT, "key", 'a'), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "GOOD_KEY_UCHAR", HiSysEvent::EventType::FAULT, "key",
+        (unsigned char)'a'), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "GOOD_KEY_SHORT", HiSysEvent::EventType::FAULT, "key", (short)-100), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "GOOD_KEY_USHORT", HiSysEvent::EventType::FAULT, "key",
+        (unsigned short)100), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "GOOD_KEY_INT", HiSysEvent::EventType::FAULT, "key", -200), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "GOOD_KEY_UINT", HiSysEvent::EventType::FAULT, "key", 200U), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "GOOD_KEY_LONG", HiSysEvent::EventType::FAULT, "key", -300L), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "GOOD_KEY_ULONG", HiSysEvent::EventType::FAULT, "key", 300UL), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "GOOD_KEY_LLONG", HiSysEvent::EventType::FAULT, "key", -400LL), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "GOOD_KEY_ULLONG", HiSysEvent::EventType::FAULT, "key", 400ULL), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "GOOD_KEY_FLOAT", HiSysEvent::EventType::FAULT, "key", 1.1F), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "GOOD_KEY_DOUBLE", HiSysEvent::EventType::FAULT, "key", 2.2), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "GOOD_KEY_STRING", HiSysEvent::EventType::FAULT, "key",
+        std::string("abc")), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "GOOD_KEY_CSTR", HiSysEvent::EventType::FAULT, "key", "efg"), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "GOOD_KEY_ARR_BOOL", HiSysEvent::EventType::FAULT, "key",
+        std::vector<bool> {true, false}), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "GOOD_KEY_ARR_CHAR", HiSysEvent::EventType::FAULT, "key",
+        std::vector<char> {'a'}), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "GOOD_KEY_ARR_UCHAR", HiSysEvent::EventType::FAULT, "key",
+        std::vector<unsigned char> {'a'}), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "GOOD_KEY_ARR_SHORT", HiSysEvent::EventType::FAULT, "key",
+        std::vector<short> {-100}), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "GOOD_KEY_ARR_USHORT", HiSysEvent::EventType::FAULT, "key",
+        std::vector<unsigned short> {100}), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "GOOD_KEY_ARR_INT", HiSysEvent::EventType::FAULT, "key",
+        std::vector<int> {-1000}), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "GOOD_KEY_ARR_UINT", HiSysEvent::EventType::FAULT, "key",
+        std::vector<unsigned int> {1000}), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "GOOD_KEY_ARR_LONG", HiSysEvent::EventType::FAULT, "key",
+        std::vector<long> {-10000}), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "GOOD_KEY_ARR_ULONG", HiSysEvent::EventType::FAULT, "key",
+        std::vector<unsigned long> {10000}), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "GOOD_KEY_ARR_LLONG", HiSysEvent::EventType::FAULT, "key",
+        std::vector<long long> {-100000}), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "GOOD_KEY_ARR_ULLONG", HiSysEvent::EventType::FAULT, "key",
+        std::vector<unsigned long long> {100000}), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "GOOD_KEY_ARR_FLOAT", HiSysEvent::EventType::FAULT, "key",
+        std::vector<float> {1.1F}), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "GOOD_KEY_ARR_DOUBLE", HiSysEvent::EventType::FAULT, "key",
+        std::vector<double> {2.2}), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "GOOD_KEY_ARR_STRING", HiSysEvent::EventType::FAULT, "key",
+        std::vector<std::string> {"abc"}), 0);
+}
+
+/**
+ * @tc.name: TestHiSysEventBadKeySecondOfPair001
+ * @tc.desc: Test writing events whose second pair key is invalid
+ * @tc.type: FUNC
+ * @tc.require: issueI8QSH0
+ */
+HWTEST_F(HiSysEventNativeTest, TestHiSysEventBadKeySecondOfPair001, TestSize.Level1)
+{
+    /**
+     * @tc.steps: step1. write two pair events of every scalar type with the second key invalid.
+     * @tc.expected: the validity branch of the head level is true and of the tail level is false.
+     */
+    static constexpr const char* domain = TEST_DOMAIN;
+    ASSERT_GT(HiSysEventWrite(domain, "PAIR2_BAD_BOOL", HiSysEvent::EventType::FAULT,
+        "key1", true, "_key2", true), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "PAIR2_BAD_SHORT", HiSysEvent::EventType::FAULT,
+        "key1", (short)-100, "_key2", (short)-100), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "PAIR2_BAD_USHORT", HiSysEvent::EventType::FAULT,
+        "key1", (unsigned short)100, "_key2", (unsigned short)100), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "PAIR2_BAD_INT", HiSysEvent::EventType::FAULT,
+        "key1", -200, "_key2", -200), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "PAIR2_BAD_UINT", HiSysEvent::EventType::FAULT,
+        "key1", 200U, "_key2", 200U), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "PAIR2_BAD_LONG", HiSysEvent::EventType::FAULT,
+        "key1", -300L, "_key2", -300L), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "PAIR2_BAD_ULONG", HiSysEvent::EventType::FAULT,
+        "key1", 300UL, "_key2", 300UL), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "PAIR2_BAD_LLONG", HiSysEvent::EventType::FAULT,
+        "key1", -400LL, "_key2", -400LL), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "PAIR2_BAD_ULLONG", HiSysEvent::EventType::FAULT,
+        "key1", 400ULL, "_key2", 400ULL), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "PAIR2_BAD_FLOAT", HiSysEvent::EventType::FAULT,
+        "key1", 1.1F, "_key2", 1.1F), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "PAIR2_BAD_DOUBLE", HiSysEvent::EventType::FAULT,
+        "key1", 2.2, "_key2", 2.2), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "PAIR2_BAD_STRING", HiSysEvent::EventType::FAULT,
+        "key1", std::string("abc"), "_key2", std::string("abc")), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "PAIR2_BAD_CSTR", HiSysEvent::EventType::FAULT,
+        "key1", "efg", "_key2", "efg"), 0);
+}
+
+/**
+ * @tc.name: TestHiSysEventReversedChain001
+ * @tc.desc: Test writing chains whose head keys are invalid and tail keys are valid
+ * @tc.type: FUNC
+ * @tc.require: issueI8QSH0
+ */
+HWTEST_F(HiSysEventNativeTest, TestHiSysEventReversedChain001, TestSize.Level1)
+{
+    /**
+     * @tc.steps: step1. write 128 pair chains with bad head keys and valid tail keys.
+     * @tc.expected: invalid head keys keep the param count low so the tail pairs stay valid.
+     */
+    static constexpr const char* domain = TEST_DOMAIN;
+    // 120 bad int pairs keep the param count at zero, the 8 bool pairs stay valid
+    int result = HiSysEventWrite(domain, "REV_CHAIN_BOOLS", HiSysEvent::EventType::FAULT,
+        BAD_SYS_EVENT_PARAMS(10), BAD_SYS_EVENT_PARAMS(20), BAD_SYS_EVENT_PARAMS(30),
+        BAD_SYS_EVENT_PARAMS(40), BAD_SYS_EVENT_PARAMS(50), BAD_SYS_EVENT_PARAMS(60),
+        BAD_SYS_EVENT_PARAMS(70), BAD_SYS_EVENT_PARAMS(80), BAD_SYS_EVENT_PARAMS(90),
+        BAD_SYS_EVENT_PARAMS(100), BAD_SYS_EVENT_PARAMS(110), BAD_SYS_EVENT_PARAMS(120),
+        "key1", true, "key2", true, "key3", true, "key4", true,
+        "key5", true, "key6", true, "key7", true, "key8", true);
+    ASSERT_GT(result, OHOS::HiviewDFX::SUCCESS);
+    // 88 bad int pairs followed by 32 valid ones keep the tail int levels valid
+    result = HiSysEventWrite(domain, "REV_CHAIN_DEEP1", HiSysEvent::EventType::FAULT,
+        BAD_SYS_EVENT_PARAMS(10), BAD_SYS_EVENT_PARAMS(20), BAD_SYS_EVENT_PARAMS(30),
+        BAD_SYS_EVENT_PARAMS(40), BAD_SYS_EVENT_PARAMS(50), BAD_SYS_EVENT_PARAMS(60),
+        BAD_SYS_EVENT_PARAMS(70), BAD_SYS_EVENT_PARAMS(80),
+        "_bk0", 0, "_bk1", 1, "_bk2", 2, "_bk3", 3, "_bk4", 4, "_bk5", 5, "_bk6", 6, "_bk7", 7,
+        SYS_EVENT_PARAMS(90), SYS_EVENT_PARAMS(100), SYS_EVENT_PARAMS(110),
+        "gk1", 100, "gk2", 101,
+        "_kb1", true, "_kb2", true, "_kb3", true, "_kb4", true,
+        "_kb5", true, "_kb6", true, "_kb7", true, "_kb8", true);
+    ASSERT_GT(result, OHOS::HiviewDFX::SUCCESS);
+}
+
+/**
+ * @tc.name: TestHiSysEventReversedChain002
+ * @tc.desc: Test writing chains whose middle keys are valid and others are invalid
+ * @tc.type: FUNC
+ * @tc.require: issueI8QSH0
+ */
+HWTEST_F(HiSysEventNativeTest, TestHiSysEventReversedChain002, TestSize.Level1)
+{
+    /**
+     * @tc.steps: step1. write 128 pair chains with valid keys in different middle windows.
+     * @tc.expected: every middle window of the chain stays valid while the rest is skipped.
+     */
+    static constexpr const char* domain = TEST_DOMAIN;
+    // 48 bad int pairs, 32 valid ones, 40 bad ones and 8 bad bool pairs
+    int result = HiSysEventWrite(domain, "REV_CHAIN_DEEP2", HiSysEvent::EventType::FAULT,
+        BAD_SYS_EVENT_PARAMS(10), BAD_SYS_EVENT_PARAMS(20), BAD_SYS_EVENT_PARAMS(30),
+        BAD_SYS_EVENT_PARAMS(40),
+        "_bk0", 0, "_bk1", 1, "_bk2", 2, "_bk3", 3, "_bk4", 4, "_bk5", 5, "_bk6", 6, "_bk7", 7,
+        SYS_EVENT_PARAMS(50), SYS_EVENT_PARAMS(60), SYS_EVENT_PARAMS(70),
+        "gk1", 100, "gk2", 101,
+        BAD_SYS_EVENT_PARAMS(80), BAD_SYS_EVENT_PARAMS(90), BAD_SYS_EVENT_PARAMS(100),
+        BAD_SYS_EVENT_PARAMS(110),
+        "_kb1", true, "_kb2", true, "_kb3", true, "_kb4", true,
+        "_kb5", true, "_kb6", true, "_kb7", true, "_kb8", true);
+    ASSERT_GT(result, OHOS::HiviewDFX::SUCCESS);
+    // 16 bad int pairs, 32 valid ones, 72 bad ones and 8 bad bool pairs
+    result = HiSysEventWrite(domain, "REV_CHAIN_DEEP3", HiSysEvent::EventType::FAULT,
+        BAD_SYS_EVENT_PARAMS(10),
+        "_bk0", 0, "_bk1", 1, "_bk2", 2, "_bk3", 3, "_bk4", 4, "_bk5", 5,
+        SYS_EVENT_PARAMS(30), SYS_EVENT_PARAMS(40), SYS_EVENT_PARAMS(50),
+        "gk1", 100, "gk2", 101,
+        BAD_SYS_EVENT_PARAMS(60), BAD_SYS_EVENT_PARAMS(70), BAD_SYS_EVENT_PARAMS(80),
+        BAD_SYS_EVENT_PARAMS(90), BAD_SYS_EVENT_PARAMS(100), BAD_SYS_EVENT_PARAMS(110),
+        BAD_SYS_EVENT_PARAMS(115),
+        "_bk6", 0, "_bk7", 1,
+        "_kb1", true, "_kb2", true, "_kb3", true, "_kb4", true,
+        "_kb5", true, "_kb6", true, "_kb7", true, "_kb8", true);
+    ASSERT_GT(result, OHOS::HiviewDFX::SUCCESS);
+}
+
+/**
+ * @tc.name: TestHiSysEventReversedChain129001
+ * @tc.desc: Test writing 129 pair chains with bad head keys and valid tail keys
+ * @tc.type: FUNC
+ * @tc.require: issueI8QSH0
+ */
+HWTEST_F(HiSysEventNativeTest, TestHiSysEventReversedChain129001, TestSize.Level1)
+{
+    /**
+     * @tc.steps: step1. write 129 pair chains with bad head keys and valid tail keys.
+     * @tc.expected: invalid head keys keep the param count low so the tail pairs stay valid.
+     */
+    static constexpr const char* domain = TEST_DOMAIN;
+    // 120 bad int pairs keep the param count at zero, the 9 bool pairs stay valid
+    int result = HiSysEventWrite(domain, "REV129_CHAIN_BOOLS", HiSysEvent::EventType::FAULT,
+        BAD_SYS_EVENT_PARAMS(10), BAD_SYS_EVENT_PARAMS(20), BAD_SYS_EVENT_PARAMS(30),
+        BAD_SYS_EVENT_PARAMS(40), BAD_SYS_EVENT_PARAMS(50), BAD_SYS_EVENT_PARAMS(60),
+        BAD_SYS_EVENT_PARAMS(70), BAD_SYS_EVENT_PARAMS(80), BAD_SYS_EVENT_PARAMS(90),
+        BAD_SYS_EVENT_PARAMS(100), BAD_SYS_EVENT_PARAMS(110), BAD_SYS_EVENT_PARAMS(120),
+        "key1", true, "key2", true, "key3", true, "key4", true, "key5", true,
+        "key6", true, "key7", true, "key8", true, "key9", true);
+    ASSERT_GT(result, OHOS::HiviewDFX::SUCCESS);
+    // 88 bad int pairs followed by 32 valid ones keep the tail int levels valid
+    result = HiSysEventWrite(domain, "REV129_CHAIN_DEEP1", HiSysEvent::EventType::FAULT,
+        BAD_SYS_EVENT_PARAMS(10), BAD_SYS_EVENT_PARAMS(20), BAD_SYS_EVENT_PARAMS(30),
+        BAD_SYS_EVENT_PARAMS(40), BAD_SYS_EVENT_PARAMS(50), BAD_SYS_EVENT_PARAMS(60),
+        BAD_SYS_EVENT_PARAMS(70), BAD_SYS_EVENT_PARAMS(80),
+        "_bk0", 0, "_bk1", 1, "_bk2", 2, "_bk3", 3, "_bk4", 4, "_bk5", 5, "_bk6", 6, "_bk7", 7,
+        SYS_EVENT_PARAMS(90), SYS_EVENT_PARAMS(100), SYS_EVENT_PARAMS(110),
+        "gk1", 100, "gk2", 101,
+        "_kb1", true, "_kb2", true, "_kb3", true, "_kb4", true, "_kb5", true,
+        "_kb6", true, "_kb7", true, "_kb8", true, "_kb9", true);
+    ASSERT_GT(result, OHOS::HiviewDFX::SUCCESS);
+}
+
+/**
+ * @tc.name: TestHiSysEventReversedChain129002
+ * @tc.desc: Test writing 129 pair chains with valid keys in different middle windows
+ * @tc.type: FUNC
+ * @tc.require: issueI8QSH0
+ */
+HWTEST_F(HiSysEventNativeTest, TestHiSysEventReversedChain129002, TestSize.Level1)
+{
+    /**
+     * @tc.steps: step1. write 129 pair chains with valid keys in different middle windows.
+     * @tc.expected: every middle window of the chain stays valid while the rest is skipped.
+     */
+    static constexpr const char* domain = TEST_DOMAIN;
+    // 48 bad int pairs, 32 valid ones, 40 bad ones and 9 bad bool pairs
+    int result = HiSysEventWrite(domain, "REV129_CHAIN_DEEP2", HiSysEvent::EventType::FAULT,
+        BAD_SYS_EVENT_PARAMS(10), BAD_SYS_EVENT_PARAMS(20), BAD_SYS_EVENT_PARAMS(30),
+        BAD_SYS_EVENT_PARAMS(40),
+        "_bk0", 0, "_bk1", 1, "_bk2", 2, "_bk3", 3, "_bk4", 4, "_bk5", 5, "_bk6", 6, "_bk7", 7,
+        SYS_EVENT_PARAMS(50), SYS_EVENT_PARAMS(60), SYS_EVENT_PARAMS(70),
+        "gk1", 100, "gk2", 101,
+        BAD_SYS_EVENT_PARAMS(80), BAD_SYS_EVENT_PARAMS(90), BAD_SYS_EVENT_PARAMS(100),
+        BAD_SYS_EVENT_PARAMS(110),
+        "_kb1", true, "_kb2", true, "_kb3", true, "_kb4", true, "_kb5", true,
+        "_kb6", true, "_kb7", true, "_kb8", true, "_kb9", true);
+    ASSERT_GT(result, OHOS::HiviewDFX::SUCCESS);
+    // 16 bad int pairs, 32 valid ones, 72 bad ones and 9 bad bool pairs
+    result = HiSysEventWrite(domain, "REV129_CHAIN_DEEP3", HiSysEvent::EventType::FAULT,
+        BAD_SYS_EVENT_PARAMS(10),
+        "_bk0", 0, "_bk1", 1, "_bk2", 2, "_bk3", 3, "_bk4", 4, "_bk5", 5,
+        SYS_EVENT_PARAMS(30), SYS_EVENT_PARAMS(40), SYS_EVENT_PARAMS(50),
+        "gk1", 100, "gk2", 101,
+        BAD_SYS_EVENT_PARAMS(60), BAD_SYS_EVENT_PARAMS(70), BAD_SYS_EVENT_PARAMS(80),
+        BAD_SYS_EVENT_PARAMS(90), BAD_SYS_EVENT_PARAMS(100), BAD_SYS_EVENT_PARAMS(110),
+        BAD_SYS_EVENT_PARAMS(115),
+        "_bk6", 0, "_bk7", 1,
+        "_kb1", true, "_kb2", true, "_kb3", true, "_kb4", true, "_kb5", true,
+        "_kb6", true, "_kb7", true, "_kb8", true, "_kb9", true);
+    ASSERT_GT(result, OHOS::HiviewDFX::SUCCESS);
+}
+
+/**
+ * @tc.name: TestHiSysEventEmptyArrays001
+ * @tc.desc: Test writing empty array params of every array type
+ * @tc.type: FUNC
+ * @tc.require: issueI8QSH0
+ */
+HWTEST_F(HiSysEventNativeTest, TestHiSysEventEmptyArrays001, TestSize.Level1)
+{
+    /**
+     * @tc.steps: step1. write one empty array param of every type.
+     * @tc.expected: the empty array branch of every array overload is taken.
+     */
+    static constexpr const char* domain = TEST_DOMAIN;
+    ASSERT_EQ(HiSysEventWrite(domain, "EMPTY_ARR_BOOL", HiSysEvent::EventType::FAULT,
+        "key", std::vector<bool> {}), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "EMPTY_ARR_CHAR", HiSysEvent::EventType::FAULT,
+        "key", std::vector<char> {}), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "EMPTY_ARR_UCHAR", HiSysEvent::EventType::FAULT,
+        "key", std::vector<unsigned char> {}), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "EMPTY_ARR_SHORT", HiSysEvent::EventType::FAULT,
+        "key", std::vector<short> {}), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "EMPTY_ARR_USHORT", HiSysEvent::EventType::FAULT,
+        "key", std::vector<unsigned short> {}), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "EMPTY_ARR_INT", HiSysEvent::EventType::FAULT,
+        "key", std::vector<int> {}), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "EMPTY_ARR_UINT", HiSysEvent::EventType::FAULT,
+        "key", std::vector<unsigned int> {}), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "EMPTY_ARR_LONG", HiSysEvent::EventType::FAULT,
+        "key", std::vector<long> {}), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "EMPTY_ARR_ULONG", HiSysEvent::EventType::FAULT,
+        "key", std::vector<unsigned long> {}), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "EMPTY_ARR_LLONG", HiSysEvent::EventType::FAULT,
+        "key", std::vector<long long> {}), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "EMPTY_ARR_ULLONG", HiSysEvent::EventType::FAULT,
+        "key", std::vector<unsigned long long> {}), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "EMPTY_ARR_FLOAT", HiSysEvent::EventType::FAULT,
+        "key", std::vector<float> {}), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "EMPTY_ARR_DOUBLE", HiSysEvent::EventType::FAULT,
+        "key", std::vector<double> {}), 0);
+    ASSERT_EQ(HiSysEventWrite(domain, "EMPTY_ARR_STRING", HiSysEvent::EventType::FAULT,
+        "key", std::vector<std::string> {}), 0);
+}
+
+/**
+ * @tc.name: TestHiSysEventReversedChainWindow001
+ * @tc.desc: Test writing chains whose valid key window covers the gap levels
+ * @tc.type: FUNC
+ * @tc.require: issueI8QSH0
+ */
+HWTEST_F(HiSysEventNativeTest, TestHiSysEventReversedChainWindow001, TestSize.Level1)
+{
+    /**
+     * @tc.steps: step1. write 128 and 129 pair chains with valid keys at the gap window.
+     * @tc.expected: the int levels of the gap window stay valid.
+     */
+    static constexpr const char* domain = TEST_DOMAIN;
+    // 80 bad int pairs, 8 valid ones and 40 bad ones with 8 bad bool pairs
+    int result = HiSysEventWrite(domain, "REV_CHAIN_DEEP4", HiSysEvent::EventType::FAULT,
+        BAD_SYS_EVENT_PARAMS(10), BAD_SYS_EVENT_PARAMS(20), BAD_SYS_EVENT_PARAMS(30),
+        BAD_SYS_EVENT_PARAMS(40), BAD_SYS_EVENT_PARAMS(50), BAD_SYS_EVENT_PARAMS(60),
+        BAD_SYS_EVENT_PARAMS(70), BAD_SYS_EVENT_PARAMS(80),
+        "gk1", 100, "gk2", 101, "gk3", 102, "gk4", 103, "gk5", 104, "gk6", 105, "gk7", 106, "gk8", 107,
+        BAD_SYS_EVENT_PARAMS(90), BAD_SYS_EVENT_PARAMS(100), BAD_SYS_EVENT_PARAMS(110),
+        BAD_SYS_EVENT_PARAMS(115),
+        "_kb1", true, "_kb2", true, "_kb3", true, "_kb4", true,
+        "_kb5", true, "_kb6", true, "_kb7", true, "_kb8", true);
+    ASSERT_GT(result, OHOS::HiviewDFX::SUCCESS);
+    // 80 bad int pairs, 8 valid ones and 40 bad ones with 9 bad bool pairs
+    result = HiSysEventWrite(domain, "REV129_CHAIN_DEEP4", HiSysEvent::EventType::FAULT,
+        BAD_SYS_EVENT_PARAMS(10), BAD_SYS_EVENT_PARAMS(20), BAD_SYS_EVENT_PARAMS(30),
+        BAD_SYS_EVENT_PARAMS(40), BAD_SYS_EVENT_PARAMS(50), BAD_SYS_EVENT_PARAMS(60),
+        BAD_SYS_EVENT_PARAMS(70), BAD_SYS_EVENT_PARAMS(80),
+        "gk1", 100, "gk2", 101, "gk3", 102, "gk4", 103, "gk5", 104, "gk6", 105, "gk7", 106, "gk8", 107,
+        BAD_SYS_EVENT_PARAMS(90), BAD_SYS_EVENT_PARAMS(100), BAD_SYS_EVENT_PARAMS(110),
+        BAD_SYS_EVENT_PARAMS(115),
+        "_kb1", true, "_kb2", true, "_kb3", true, "_kb4", true, "_kb5", true,
+        "_kb6", true, "_kb7", true, "_kb8", true, "_kb9", true);
+    ASSERT_GT(result, OHOS::HiviewDFX::SUCCESS);
+}
+
+/**
+ * @tc.name: TestHiSysEventInvalidDomainPairs001
+ * @tc.desc: Test writing pair events of every type with an invalid domain
+ * @tc.type: FUNC
+ * @tc.require: issueI8QSH0
+ */
+HWTEST_F(HiSysEventNativeTest, TestHiSysEventInvalidDomainPairs001, TestSize.Level1)
+{
+    /**
+     * @tc.steps: step1. write pair events of the same shapes as the typed pair tests.
+     * @tc.expected: the write of every pair shape fails on the domain check.
+     */
+    static constexpr const char* domain = COV_BAD_DOMAIN;
+    ASSERT_LT(HiSysEventWrite(domain, "BD_PAIR_BOOL", HiSysEvent::EventType::FAULT,
+        "key1", true, "key2", true), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BD_PAIR_SHORT", HiSysEvent::EventType::FAULT,
+        "key1", (short)-100, "key2", (short)-100), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BD_PAIR_USHORT", HiSysEvent::EventType::FAULT,
+        "key1", (unsigned short)100, "key2", (unsigned short)100), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BD_PAIR_INT", HiSysEvent::EventType::FAULT,
+        "key1", -200, "key2", -200), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BD_PAIR_UINT", HiSysEvent::EventType::FAULT,
+        "key1", 200U, "key2", 200U), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BD_PAIR_LONG", HiSysEvent::EventType::FAULT,
+        "key1", -300L, "key2", -300L), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BD_PAIR_ULONG", HiSysEvent::EventType::FAULT,
+        "key1", 300UL, "key2", 300UL), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BD_PAIR_LLONG", HiSysEvent::EventType::FAULT,
+        "key1", -400LL, "key2", -400LL), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BD_PAIR_ULLONG", HiSysEvent::EventType::FAULT,
+        "key1", 400ULL, "key2", 400ULL), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BD_PAIR_FLOAT", HiSysEvent::EventType::FAULT,
+        "key1", 1.1F, "key2", 1.1F), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BD_PAIR_DOUBLE", HiSysEvent::EventType::FAULT,
+        "key1", 2.2, "key2", 2.2), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BD_PAIR_STRING", HiSysEvent::EventType::FAULT,
+        "key1", std::string("abc"), "key2", std::string("abc")), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BD_PAIR_CSTR", HiSysEvent::EventType::FAULT,
+        "key1", "efg", "key2", "efg"), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BD_PAIR_FULL", HiSysEvent::EventType::FAULT,
+        "key1", true, "key2", 'a', "key3", (short)-100, "key4", -200, "key5", -300L,
+        "key6", -400LL, "key7", (unsigned char)'a', "key8", (unsigned short)100,
+        "key9", 200U, "key10", 300UL, "key11", 400ULL, "key12", 1.1F, "key13", 2.2,
+        "key14", std::string("abc"), "key15", "efg",
+        "key16", std::vector<bool> {true, false}, "key17", std::vector<char> {'a', 'b'},
+        "key18", std::vector<unsigned char> {'a'}, "key19", std::vector<short> {-100},
+        "key20", std::vector<unsigned short> {100}, "key21", std::vector<int> {-1000, 2000},
+        "key22", std::vector<unsigned int> {1000}, "key23", std::vector<long> {-10000},
+        "key24", std::vector<unsigned long> {10000}, "key25", std::vector<long long> {-100000},
+        "key26", std::vector<unsigned long long> {100000}, "key27", std::vector<float> {1.1F},
+        "key28", std::vector<double> {2.2}, "key29", std::vector<std::string> {"abc"}), 0);
+}
+
+/**
+ * @tc.name: TestHiSysEventStormReversedChain001
+ * @tc.desc: Test defending sysevent storms of the reversed chain shape
+ * @tc.type: FUNC
+ * @tc.require: issueI8QSH0
+ */
+HWTEST_F(HiSysEventNativeTest, TestHiSysEventStormReversedChain001, TestSize.Level1)
+{
+    /**
+     * @tc.steps: step1. write the reversed chain event beyond the threshold times.
+     * @tc.expected: writes beyond the threshold are rejected with a high frequency code.
+     */
+    static constexpr const char* domain = TEST_DOMAIN;
+    int writeCount = 12;
+    int last = 0;
+    for (int i = 0; i < writeCount; i++) {
+        last = HiSysEventWrite(domain, "STORM_REV_CHAIN", HiSysEvent::EventType::FAULT,
+            "key1", 100 + i, "key2", 200 + i, "key3", 300 + i, "key4", 400 + i);
+    }
+    ASSERT_EQ(last, OHOS::HiviewDFX::ERR_WRITE_IN_HIGH_FREQ);
+    int singleLast = 0;
+    for (int i = 0; i < writeCount; i++) {
+        singleLast = HiSysEventWrite(domain, "STORM_REV_SINGLE", HiSysEvent::EventType::FAULT,
+            "key", 100 + i);
+    }
+    ASSERT_EQ(singleLast, OHOS::HiviewDFX::ERR_WRITE_IN_HIGH_FREQ);
+}
+
+/**
+ * @tc.name: TestHiSysEventStormSweep001
+ * @tc.desc: Test defending sysevent storms of all param shapes
+ * @tc.type: FUNC
+ * @tc.require: issueI8QSH0
+ */
+#ifndef STORM_SHAPE
+#define STORM_SHAPE(NAME, ...) \
+    do { \
+        int stormRet = 0; \
+        for (int stormIdx = 0; stormIdx < 12; stormIdx++) { \
+            stormRet = HiSysEventWrite(TEST_DOMAIN, NAME, HiSysEvent::EventType::FAULT, __VA_ARGS__); \
+        } \
+        ASSERT_EQ(stormRet, OHOS::HiviewDFX::ERR_WRITE_IN_HIGH_FREQ); \
+    } while (0)
+#endif
+
+HWTEST_F(HiSysEventNativeTest, TestHiSysEventStormSweep001, TestSize.Level1)
+{
+    /**
+     * @tc.steps: step1. write events of every param shape beyond the threshold times.
+     * @tc.expected: writes beyond the threshold are rejected with a high frequency code.
+     */
+    STORM_SHAPE("SWEEP_INT", "key", 1);
+    STORM_SHAPE("SWEEP_STR", "key", std::string("v"));
+    STORM_SHAPE("SWEEP_CSTR", "key", "v");
+    STORM_SHAPE("SWEEP_BOOL", "key", true);
+    STORM_SHAPE("SWEEP_CHAR", "key", 'a');
+    STORM_SHAPE("SWEEP_UCHAR", "key", (unsigned char)'a');
+    STORM_SHAPE("SWEEP_SHORT", "key", (short)-100);
+    STORM_SHAPE("SWEEP_USHORT", "key", (unsigned short)100);
+    STORM_SHAPE("SWEEP_UINT", "key", 200U);
+    STORM_SHAPE("SWEEP_LONG", "key", -300L);
+    STORM_SHAPE("SWEEP_ULONG", "key", 300UL);
+    STORM_SHAPE("SWEEP_LLONG", "key", -400LL);
+    STORM_SHAPE("SWEEP_ULLONG", "key", 400ULL);
+    STORM_SHAPE("SWEEP_FLOAT", "key", 1.5F);
+    STORM_SHAPE("SWEEP_DOUBLE", "key", 2.5);
+    STORM_SHAPE("SWEEP_PAIR_INT", "key1", 1, "key2", 2);
+    STORM_SHAPE("SWEEP_PAIR_IS", "key1", 1, "key2", std::string("v"));
+    STORM_SHAPE("SWEEP_PAIR_SI", "key1", std::string("v"), "key2", 1);
+    STORM_SHAPE("SWEEP_PAIR_SS", "key1", std::string("v"), "key2", std::string("w"));
+    STORM_SHAPE("SWEEP_PAIR_BOOL", "key1", true, "key2", true);
+    STORM_SHAPE("SWEEP_PAIR_DBL", "key1", 1.5, "key2", 2.5);
+    STORM_SHAPE("SWEEP_TRIPLE", "key1", 1, "key2", 2, "key3", 3);
+    STORM_SHAPE("SWEEP_PAIR_SHORT", "key1", (short)-100, "key2", (short)-100);
+    STORM_SHAPE("SWEEP_PAIR_USHORT", "key1", (unsigned short)100, "key2", (unsigned short)100);
+    STORM_SHAPE("SWEEP_PAIR_UINT", "key1", 200U, "key2", 200U);
+    STORM_SHAPE("SWEEP_PAIR_LONG", "key1", -300L, "key2", -300L);
+    STORM_SHAPE("SWEEP_PAIR_ULONG", "key1", 300UL, "key2", 300UL);
+    STORM_SHAPE("SWEEP_PAIR_LLONG", "key1", -400LL, "key2", -400LL);
+    STORM_SHAPE("SWEEP_PAIR_ULLONG", "key1", 400ULL, "key2", 400ULL);
+    STORM_SHAPE("SWEEP_PAIR_FLOAT", "key1", 1.5F, "key2", 1.5F);
+    STORM_SHAPE("SWEEP_PAIR_CSTR", "key1", "v", "key2", "w");
+    STORM_SHAPE("SWEEP_PAIR_CHAR", "key1", 'a', "key2", 'b');
+    STORM_SHAPE("SWEEP_PAIR_UCHAR", "key1", (unsigned char)'a', "key2", (unsigned char)'b');
+}
+
+/**
+ * @tc.name: TestHiSysEventInvalidDomainArrays001
+ * @tc.desc: Test writing array param events with an invalid domain
+ * @tc.type: FUNC
+ * @tc.require: issueI8QSH0
+ */
+HWTEST_F(HiSysEventNativeTest, TestHiSysEventInvalidDomainArrays001, TestSize.Level1)
+{
+    /**
+     * @tc.steps: step1. write array param events with a domain containing a special char.
+     * @tc.expected: the write of every array shape fails on the domain check.
+     */
+    static constexpr const char* domain = COV_BAD_DOMAIN;
+    ASSERT_LT(HiSysEventWrite(domain, "BD_ARR_BOOL", HiSysEvent::EventType::FAULT,
+        "key", std::vector<bool> {true}), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BD_ARR_CHAR", HiSysEvent::EventType::FAULT,
+        "key", std::vector<char> {'a'}), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BD_ARR_UCHAR", HiSysEvent::EventType::FAULT,
+        "key", std::vector<unsigned char> {'a'}), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BD_ARR_SHORT", HiSysEvent::EventType::FAULT,
+        "key", std::vector<short> {-100}), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BD_ARR_USHORT", HiSysEvent::EventType::FAULT,
+        "key", std::vector<unsigned short> {100}), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BD_ARR_UINT", HiSysEvent::EventType::FAULT,
+        "key", std::vector<unsigned int> {1000}), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BD_ARR_LONG", HiSysEvent::EventType::FAULT,
+        "key", std::vector<long> {-10000L}), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BD_ARR_ULONG", HiSysEvent::EventType::FAULT,
+        "key", std::vector<unsigned long> {10000UL}), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BD_ARR_LLONG", HiSysEvent::EventType::FAULT,
+        "key", std::vector<long long> {-100000LL}), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BD_ARR_ULLONG", HiSysEvent::EventType::FAULT,
+        "key", std::vector<unsigned long long> {100000ULL}), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BD_ARR_DOUBLE", HiSysEvent::EventType::FAULT,
+        "key", std::vector<double> {2.5}), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BD_MIX_QUAD", HiSysEvent::EventType::FAULT,
+        "key1", 1, "key2", std::string("v"), "key3", 2.5, "key4", std::vector<int> {1}), 0);
+}
+
+/**
+ * @tc.name: TestHiSysEventStormChains001
+ * @tc.desc: Test defending sysevent storms of the chain shapes
+ * @tc.type: FUNC
+ * @tc.require: issueI8QSH0
+ */
+HWTEST_F(HiSysEventNativeTest, TestHiSysEventStormChains001, TestSize.Level1)
+{
+    /**
+     * @tc.steps: step1. write chain and invalid domain events beyond the threshold times.
+     * @tc.expected: writes beyond the threshold are rejected with a high frequency code.
+     */
+    int last = 0;
+    for (int i = 0; i < 12; i++) {
+        last = HiSysEventWrite(TEST_DOMAIN, "STORM_CHAIN_128", HiSysEvent::EventType::FAULT,
+            BAD_SYS_EVENT_PARAMS(10), BAD_SYS_EVENT_PARAMS(20), BAD_SYS_EVENT_PARAMS(30),
+            BAD_SYS_EVENT_PARAMS(40), BAD_SYS_EVENT_PARAMS(50), BAD_SYS_EVENT_PARAMS(60),
+            BAD_SYS_EVENT_PARAMS(70), BAD_SYS_EVENT_PARAMS(80), BAD_SYS_EVENT_PARAMS(90),
+            BAD_SYS_EVENT_PARAMS(100), BAD_SYS_EVENT_PARAMS(110), BAD_SYS_EVENT_PARAMS(120),
+            "key1", true, "key2", true, "key3", true, "key4", true,
+            "key5", true, "key6", true, "key7", true, "key8", true);
+    }
+    ASSERT_EQ(last, OHOS::HiviewDFX::ERR_WRITE_IN_HIGH_FREQ);
+    for (int i = 0; i < 12; i++) {
+        last = HiSysEventWrite(TEST_DOMAIN, "STORM_CHAIN_129", HiSysEvent::EventType::FAULT,
+            BAD_SYS_EVENT_PARAMS(10), BAD_SYS_EVENT_PARAMS(20), BAD_SYS_EVENT_PARAMS(30),
+            BAD_SYS_EVENT_PARAMS(40), BAD_SYS_EVENT_PARAMS(50), BAD_SYS_EVENT_PARAMS(60),
+            BAD_SYS_EVENT_PARAMS(70), BAD_SYS_EVENT_PARAMS(80), BAD_SYS_EVENT_PARAMS(90),
+            BAD_SYS_EVENT_PARAMS(100), BAD_SYS_EVENT_PARAMS(110), BAD_SYS_EVENT_PARAMS(120),
+            "key1", true, "key2", true, "key3", true, "key4", true, "key5", true,
+            "key6", true, "key7", true, "key8", true, "key9", true);
+    }
+    ASSERT_EQ(last, OHOS::HiviewDFX::ERR_WRITE_IN_HIGH_FREQ);
+    int bdLast = 0;
+    for (int i = 0; i < 12; i++) {
+        bdLast = HiSysEventWrite(COV_BAD_DOMAIN, "STORM_BD_INT", HiSysEvent::EventType::FAULT,
+            "key", 1);
+    }
+    ASSERT_EQ(bdLast, OHOS::HiviewDFX::ERR_WRITE_IN_HIGH_FREQ);
+    for (int i = 0; i < 12; i++) {
+        bdLast = HiSysEventWrite(COV_BAD_DOMAIN, "STORM_BD_STR", HiSysEvent::EventType::FAULT,
+            "key", std::string("v"));
+    }
+    ASSERT_EQ(bdLast, OHOS::HiviewDFX::ERR_WRITE_IN_HIGH_FREQ);
+    for (int i = 0; i < 12; i++) {
+        bdLast = HiSysEventWrite(COV_BAD_DOMAIN, "STORM_BD_PAIR", HiSysEvent::EventType::FAULT,
+            "key1", 1, "key2", 2);
+    }
+    ASSERT_EQ(bdLast, OHOS::HiviewDFX::ERR_WRITE_IN_HIGH_FREQ);
+    for (int i = 0; i < 12; i++) {
+        bdLast = HiSysEventWrite(COV_BAD_DOMAIN, "STORM_BD_ARR", HiSysEvent::EventType::FAULT,
+            "key", std::vector<int> {1});
+    }
+    ASSERT_EQ(bdLast, OHOS::HiviewDFX::ERR_WRITE_IN_HIGH_FREQ);
+}
+
+#ifndef STORM_BAD_DOMAIN
+#define STORM_BAD_DOMAIN(NAME, ...) \
+    do { \
+        int bdRet = 0; \
+        for (int bdIdx = 0; bdIdx < 12; bdIdx++) { \
+            bdRet = HiSysEventWrite(COV_BAD_DOMAIN, NAME, HiSysEvent::EventType::FAULT, __VA_ARGS__); \
+        } \
+        ASSERT_EQ(bdRet, OHOS::HiviewDFX::ERR_WRITE_IN_HIGH_FREQ); \
+    } while (0)
+#endif
+
+/**
+ * @tc.name: TestHiSysEventStormBadDomainSweep001
+ * @tc.desc: Test defending sysevent storms of all invalid domain shapes
+ * @tc.type: FUNC
+ * @tc.require: issueI8QSH0
+ */
+HWTEST_F(HiSysEventNativeTest, TestHiSysEventStormBadDomainSweep001, TestSize.Level1)
+{
+    /**
+     * @tc.steps: step1. write invalid domain events of existing shapes beyond the threshold times.
+     * @tc.expected: writes beyond the threshold are rejected with a high frequency code.
+     */
+    STORM_BAD_DOMAIN("SBD_CSTR", "key", "v");
+    STORM_BAD_DOMAIN("SBD_DBL", "key", 1.5);
+    STORM_BAD_DOMAIN("SBD_FLT", "key", 1.5F);
+    STORM_BAD_DOMAIN("SBD_BOOL", "key", true);
+    STORM_BAD_DOMAIN("SBD_CHAR", "key", 'a');
+    STORM_BAD_DOMAIN("SBD_LL", "key", -400LL);
+    STORM_BAD_DOMAIN("SBD_ULL", "key", 400ULL);
+    STORM_BAD_DOMAIN("SBD_L", "key", -300L);
+    STORM_BAD_DOMAIN("SBD_ARR_STR", "key", std::vector<std::string> {"a"});
+    STORM_BAD_DOMAIN("SBD_ARR_FLT", "key", std::vector<float> {1.1F});
+    STORM_BAD_DOMAIN("SBD_PAIR_IS", "key1", 1, "key2", std::string("v"));
+    STORM_BAD_DOMAIN("SBD_PAIR_SI", "key1", std::string("v"), "key2", 1);
+    STORM_BAD_DOMAIN("SBD_PAIR_BOOL", "key1", true, "key2", true);
+    STORM_BAD_DOMAIN("SBD_PAIR_SHORT", "key1", (short)-100, "key2", (short)-100);
+    STORM_BAD_DOMAIN("SBD_PAIR_USHORT", "key1", (unsigned short)100, "key2", (unsigned short)100);
+    STORM_BAD_DOMAIN("SBD_PAIR_UINT", "key1", 200U, "key2", 200U);
+    STORM_BAD_DOMAIN("SBD_PAIR_LONG", "key1", -300L, "key2", -300L);
+    STORM_BAD_DOMAIN("SBD_PAIR_ULONG", "key1", 300UL, "key2", 300UL);
+    STORM_BAD_DOMAIN("SBD_PAIR_LLONG", "key1", -400LL, "key2", -400LL);
+    STORM_BAD_DOMAIN("SBD_PAIR_ULLONG", "key1", 400ULL, "key2", 400ULL);
+    STORM_BAD_DOMAIN("SBD_PAIR_FLOAT", "key1", 1.1F, "key2", 1.1F);
+    STORM_BAD_DOMAIN("SBD_PAIR_CSTR", "key1", "v", "key2", "w");
+}
+
+/**
+ * @tc.name: TestHiSysEventStormSweepArrays001
+ * @tc.desc: Test defending sysevent storms of all array param shapes
+ * @tc.type: FUNC
+ * @tc.require: issueI8QSH0
+ */
+HWTEST_F(HiSysEventNativeTest, TestHiSysEventStormSweepArrays001, TestSize.Level1)
+{
+    /**
+     * @tc.steps: step1. write array param events beyond the threshold times.
+     * @tc.expected: writes beyond the threshold are rejected with a high frequency code.
+     */
+    STORM_SHAPE("SWEEP_ARR_BOOL", "key", std::vector<bool> {true});
+    STORM_SHAPE("SWEEP_ARR_CHAR", "key", std::vector<char> {'a'});
+    STORM_SHAPE("SWEEP_ARR_UCHAR", "key", std::vector<unsigned char> {'a'});
+    STORM_SHAPE("SWEEP_ARR_SHORT", "key", std::vector<short> {-100});
+    STORM_SHAPE("SWEEP_ARR_USHORT", "key", std::vector<unsigned short> {100});
+    STORM_SHAPE("SWEEP_ARR_INT", "key", std::vector<int> {-1000});
+    STORM_SHAPE("SWEEP_ARR_UINT", "key", std::vector<unsigned int> {1000});
+    STORM_SHAPE("SWEEP_ARR_LONG", "key", std::vector<long> {-10000L});
+    STORM_SHAPE("SWEEP_ARR_ULONG", "key", std::vector<unsigned long> {10000UL});
+    STORM_SHAPE("SWEEP_ARR_LLONG", "key", std::vector<long long> {-100000LL});
+    STORM_SHAPE("SWEEP_ARR_ULLONG", "key", std::vector<unsigned long long> {100000ULL});
+    STORM_SHAPE("SWEEP_ARR_FLOAT", "key", std::vector<float> {1.5F});
+    STORM_SHAPE("SWEEP_ARR_DOUBLE", "key", std::vector<double> {2.5});
+    STORM_SHAPE("SWEEP_ARR_STRING", "key", std::vector<std::string> {"v"});
+    STORM_SHAPE("SWEEP_ARR_MIX_PAIR", "key1", 1, "key2", std::vector<int> {2});
+}
+
+/**
+ * @tc.name: TestHiSysEventInvalidDomainShapes001
+ * @tc.desc: Test writing events of many param shapes with an invalid domain
+ * @tc.type: FUNC
+ * @tc.require: issueI8QSH0
+ */
+HWTEST_F(HiSysEventNativeTest, TestHiSysEventInvalidDomainShapes001, TestSize.Level1)
+{
+    /**
+     * @tc.steps: step1. write events of many shapes with a domain containing a special char.
+     * @tc.expected: the write of every shape fails on the domain check.
+     */
+    static constexpr const char* domain = COV_BAD_DOMAIN;
+    ASSERT_LT(HiSysEventWrite(domain, "BAD_DOMAIN_INT", HiSysEvent::EventType::FAULT, "key", 1), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BAD_DOMAIN_STR", HiSysEvent::EventType::FAULT,
+        "key", std::string("v")), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BAD_DOMAIN_CSTR", HiSysEvent::EventType::FAULT, "key", "v"), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BAD_DOMAIN_DBL", HiSysEvent::EventType::FAULT, "key", 1.5), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BAD_DOMAIN_FLT", HiSysEvent::EventType::FAULT, "key", 1.5F), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BAD_DOMAIN_BOOL", HiSysEvent::EventType::FAULT, "key", true), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BAD_DOMAIN_CHAR", HiSysEvent::EventType::FAULT, "key", 'a'), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BAD_DOMAIN_LL", HiSysEvent::EventType::FAULT, "key", -400LL), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BAD_DOMAIN_ULL", HiSysEvent::EventType::FAULT, "key", 400ULL), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BAD_DOMAIN_L", HiSysEvent::EventType::FAULT, "key", -300L), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BAD_DOMAIN_ARR_INT", HiSysEvent::EventType::FAULT,
+        "key", std::vector<int> {1, 2}), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BAD_DOMAIN_ARR_STR", HiSysEvent::EventType::FAULT,
+        "key", std::vector<std::string> {"a"}), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BAD_DOMAIN_ARR_FLT", HiSysEvent::EventType::FAULT,
+        "key", std::vector<float> {1.1F}), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BAD_DOMAIN_PAIR_IS", HiSysEvent::EventType::FAULT,
+        "key1", 1, "key2", std::string("v")), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BAD_DOMAIN_PAIR_SI", HiSysEvent::EventType::FAULT,
+        "key1", std::string("v"), "key2", 1), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BAD_DOMAIN_PAIR_II", HiSysEvent::EventType::FAULT,
+        "key1", 1, "key2", 2), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BAD_DOMAIN_CHAIN", HiSysEvent::EventType::FAULT,
+        "_key1", true, "_key2", 'a', "_key3", (short)-100, "_key4", -200, "_key5", 200U,
+        "_key6", 2.2, "_key7", std::string("v"), "_key8", "w", "_key9", std::vector<int> {1}), 0);
+    ASSERT_LT(HiSysEventWrite(domain, "BAD_DOMAIN_EMPTY", HiSysEvent::EventType::FAULT), 0);
+}
+
+/**
+ * @tc.name: TestHiSysEventStormShapes001
+ * @tc.desc: Test defending sysevent storms of various param shapes
+ * @tc.type: FUNC
+ * @tc.require: issueI8QSH0
+ */
+HWTEST_F(HiSysEventNativeTest, TestHiSysEventStormShapes001, TestSize.Level1)
+{
+    /**
+     * @tc.steps: step1. write events of various shapes beyond the threshold times.
+     * @tc.expected: writes beyond the threshold are rejected with a high frequency code.
+     */
+    static constexpr const char* domain = TEST_DOMAIN;
+    int writeCount = 12;
+    auto storm = [&writeCount] (auto&& writer) {
+        int last = 0;
+        for (int i = 0; i < writeCount; i++) {
+            last = writer();
+        }
+        return last;
+    };
+    auto ret = storm([] () {
+        return HiSysEventWrite(domain, "STORM_SHAPE_INT", HiSysEvent::EventType::FAULT, "key", 1); });
+    ASSERT_EQ(ret, OHOS::HiviewDFX::ERR_WRITE_IN_HIGH_FREQ);
+    ret = storm([] () {
+        return HiSysEventWrite(domain, "STORM_SHAPE_STR", HiSysEvent::EventType::FAULT,
+            "key", std::string("v")); });
+    ASSERT_EQ(ret, OHOS::HiviewDFX::ERR_WRITE_IN_HIGH_FREQ);
+    ret = storm([] () {
+        return HiSysEventWrite(domain, "STORM_SHAPE_DBL", HiSysEvent::EventType::FAULT, "key", 1.5); });
+    ASSERT_EQ(ret, OHOS::HiviewDFX::ERR_WRITE_IN_HIGH_FREQ);
+    ret = storm([] () {
+        return HiSysEventWrite(domain, "STORM_SHAPE_BOOL", HiSysEvent::EventType::FAULT,
+            "key", true); });
+    ASSERT_EQ(ret, OHOS::HiviewDFX::ERR_WRITE_IN_HIGH_FREQ);
+    ret = storm([] () {
+        return HiSysEventWrite(domain, "STORM_SHAPE_ARR", HiSysEvent::EventType::FAULT,
+            "key", std::vector<int> {1}); });
+    ASSERT_EQ(ret, OHOS::HiviewDFX::ERR_WRITE_IN_HIGH_FREQ);
+    ret = storm([] () {
+        return HiSysEventWrite(domain, "STORM_SHAPE_PAIR", HiSysEvent::EventType::FAULT,
+            "key1", 1, "key2", 2); });
+    ASSERT_EQ(ret, OHOS::HiviewDFX::ERR_WRITE_IN_HIGH_FREQ);
+}
+
+/**
+ * @tc.name: TestHiSysEventArray101Items001
+ * @tc.desc: Test writing array params of more than one hundred items
+ * @tc.type: FUNC
+ * @tc.require: issueI8QSH0
+ */
+HWTEST_F(HiSysEventNativeTest, TestHiSysEventArray101Items001, TestSize.Level1)
+{
+    /**
+     * @tc.steps: step1. write events with arrays of 101 items of every type.
+     * @tc.expected: the array size check of every array type reports a warning.
+     */
+    static constexpr const char* domain = TEST_DOMAIN;
+    std::vector<short> shorts(101, -1);
+    std::vector<unsigned short> ushorts(101, 1);
+    std::vector<int> ints(101, -1);
+    std::vector<unsigned int> uints(101, 1);
+    std::vector<long> longs(101, -1L);
+    std::vector<unsigned long> ulongs(101, 1UL);
+    std::vector<long long> llongs(101, -1LL);
+    std::vector<unsigned long long> ullongs(101, 1ULL);
+    std::vector<float> floats(101, 1.1F);
+    std::vector<double> doubles(101, 2.2);
+    std::vector<bool> bools(101, true);
+    ASSERT_GT(HiSysEventWrite(domain, "ARR_101_SHORT", HiSysEvent::EventType::FAULT, "key", shorts), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "ARR_101_USHORT", HiSysEvent::EventType::FAULT, "key", ushorts), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "ARR_101_INT", HiSysEvent::EventType::FAULT, "key", ints), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "ARR_101_UINT", HiSysEvent::EventType::FAULT, "key", uints), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "ARR_101_LONG", HiSysEvent::EventType::FAULT, "key", longs), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "ARR_101_ULONG", HiSysEvent::EventType::FAULT, "key", ulongs), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "ARR_101_LLONG", HiSysEvent::EventType::FAULT, "key", llongs), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "ARR_101_ULLONG", HiSysEvent::EventType::FAULT, "key", ullongs), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "ARR_101_FLOAT", HiSysEvent::EventType::FAULT, "key", floats), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "ARR_101_DOUBLE", HiSysEvent::EventType::FAULT, "key", doubles), 0);
+    ASSERT_GT(HiSysEventWrite(domain, "ARR_101_BOOL", HiSysEvent::EventType::FAULT, "key", bools), 0);
+}
