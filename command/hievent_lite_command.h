@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020 Huawei Device Co., Ltd.
+ * Copyright (c) 2020-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -31,6 +31,13 @@ void HieventCmdProc(const char *cmd);
  * @param flag HIVIEW_FEATURE_ON/HIVIEW_FEATURE_OFF
  **/
 void SwitchEvent(uint8 flag);
+
+/**
+ * Print events to the console in real time without affecting file output.
+ * @param realtime TRUE to enable realtime event output to the UART,
+ *                 FALSE to disable it.
+ **/
+void SwitchEventRealtime(boolean realtime);
 
 boolean OpenLogOutputModule(uint8 mod);
 

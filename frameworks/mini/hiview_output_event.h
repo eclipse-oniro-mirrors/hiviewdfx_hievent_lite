@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020 Huawei Device Co., Ltd.
+ * Copyright (c) 2020-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -18,7 +18,6 @@
 
 #include "ohos_types.h"
 #include "event.h"
-
 
 #ifdef __cplusplus
 #if __cplusplus
@@ -67,6 +66,13 @@ int32 EventContentFmt(char *outStr, int32 outStrLen, const uint8 *pEvent);
  * @attention Use this interface to flush event to the UART or the files.
  */
 void FlushEvent(boolean syncFlag);
+
+/**
+ * Print events to the console in real time without affecting file output.
+ * @param realtime TRUE to enable realtime event output to the UART,
+ *                 FALSE to disable it.
+ **/
+void SwitchEventRealtime(boolean realtime);
 
 /**
  * Interface for register the Hievent handle.

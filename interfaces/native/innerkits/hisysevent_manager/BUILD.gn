@@ -1,0 +1,50 @@
+# Copyright (c) 2021-2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+if (ohos_kernel_type == "linux") {
+  import("//build/lite/config/component/lite_component.gni")
+
+  config("hisyseventmanager_config") {
+    include_dirs = [
+      "include",
+      "../hisysevent/include",
+      "../../../../adapter/native/idl/include",
+    ]
+  }
+
+  static_library("libhisyseventmanager") {
+    sources = [
+      "hisysevent_base_manager.cpp",
+      "hisysevent_listener_c.cpp",
+      "hisysevent_manager.cpp",
+      "hisysevent_manager_c.cpp",
+      "hisysevent_query_callback_c.cpp",
+      "hisysevent_record.cpp",
+      "hisysevent_record_c.cpp",
+      "hisysevent_record_convertor.cpp",
+    ]
+
+    public_configs = [ ":hisyseventmanager_config" ]
+
+    deps = [
+      "../../../../adapter/native/idl:sys_event_impl_client",
+      "../../../../frameworks/native/util:hisysevent_util",
+      "../hisysevent:libhisysevent",
+      "//base/hiviewdfx/hilog_lite/frameworks/featured:hilog_static",
+      "//foundation/communication/ipc/interfaces/innerkits/c/ipc:ipc_single",
+      "//foundation/systemabilitymgr/samgr_lite/samgr",
+      "//third_party/bounds_checking_function:libsec_shared",
+      "//third_party/jsoncpp:jsoncpp_static",
+    ]
+  }
+}

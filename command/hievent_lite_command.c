@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020 Huawei Device Co., Ltd.
+ * Copyright (c) 2020-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "hiview_lite_command.h"
+#include "hievent_lite_command.h"
 
 #include <ctype.h>
 
@@ -22,18 +22,22 @@
 #include "hiview_util.h"
 #include "hiview_config.h"
 #include "hiview_log.h"
+#include "hiview_event.h"
+#include "hiview_output_event.h"
 
 #define CMD_MIN_LEN     2
 #define CMD_MAX_LEN     32
 #define CMD_HIEVENT     "hievent"
 #define OPTION_TAG      '-'
 #define OPTION_SET      'c'
+#define OPTION_REALTIME 'r'
 #define OPTION_HELP     'h'
 #define STR_MAX_LEN     128
 
 static boolean CheckCmdStr(const char *cmd);
 static void HieventHelpProc(void);
 static void HieventSetProc(const char *cmd);
+static void HieventRealtimeProc(void);
 
 /* Command does not contain the "hievent". */
 void HieventCmdProc(const char *cmd)
@@ -60,6 +64,9 @@ void HieventCmdProc(const char *cmd)
         case OPTION_SET:
             HieventSetProc(++cmd);
             break;
+        case OPTION_REALTIME:
+            HieventRealtimeProc();
+            break;
         default:
             HIVIEW_UartPrint("Invalid command.\n");
             break;
@@ -68,9 +75,10 @@ void HieventCmdProc(const char *cmd)
 
 static void HieventHelpProc(void)
 {
-    HIVIEW_UartPrint("hievent [-h] [-c]\n");
+    HIVIEW_UartPrint("hievent [-h] [-c] [-r]\n");
     HIVIEW_UartPrint(" -h            Help\n");
     HIVIEW_UartPrint(" -c            Enable or disable event function\n");
+    HIVIEW_UartPrint(" -r            Print events to the console in real time, keep file output\n");
 }
 
 static void HieventSetProc(const char *cmd)
@@ -89,6 +97,12 @@ static void HieventSetProc(const char *cmd)
     }
 }
 
+static void HieventRealtimeProc(void)
+{
+    SwitchEventRealtime(TRUE);
+    HIVIEW_UartPrint("Open realtime event output success.\n");
+}
+
 static boolean CheckCmdStr(const char *cmd)
 {
     while (*cmd != '\0') {
@@ -103,5 +117,5 @@ static boolean CheckCmdStr(const char *cmd)
 
 void SwitchEvent(uint8 flag)
 {
-    g_hiviewConfig.eventSwitch = (flag == HIVIEW_FEATURE_ON) ? HIVIEW_FEATURE_ON : HIVIEW_FEATURE_OFF
+    g_hiviewConfig.eventSwitch = (flag == HIVIEW_FEATURE_ON) ? HIVIEW_FEATURE_ON : HIVIEW_FEATURE_OFF;
 }
